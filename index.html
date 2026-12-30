@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoSpark AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101426;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#191f38;text-align:center}
+header h1{color:#a78bfa;margin:0}
+header p{color:#cbd5e1}
+main{max-width:650px;margin:25px auto;padding:18px}
+.card{background:#1c2540;padding:20px;border-radius:16px;margin-bottom:18px}
+label{display:block;margin:15px 0 8px}
+textarea,select{width:100%;padding:13px;border:1px solid #46516e;border-radius:9px;background:#10182d;color:white;font-size:16px}
+textarea{height:120px;resize:vertical}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#8055ed;color:white;font-size:17px;font-weight:bold;margin-top:15px}
+button:active{opacity:.8}
+#result{white-space:pre-wrap;line-height:1.7;color:#e2e8f0}
+.small{font-size:13px;color:#aab4ca}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 VideoSpark AI</h1>
+<p>Create Videos with AI</p>
+</header>
+<main>
+<div class="card">
+<h2>अपना वीडियो बनाएँ</h2>
+<label>वीडियो का विषय या कहानी लिखें</label>
+<textarea id="prompt" placeholder="जैसे: एक नन्ही चिड़िया और तूफान की कहानी..."></textarea>
+<label>वीडियो की अवधि</label>
+<select id="duration">
+<option value="1">1 मिनट</option>
+<option value="3">3 मिनट</option>
+<option value="5" selected>5 मिनट</option>
+</select>
+<label>वीडियो स्टाइल</label>
+<select id="style">
+<option>3D Cartoon Animation</option>
+<option>Realistic</option>
+<option>Educational Facts</option>
+<option>Story Animation</option>
+</select>
+<label>वीडियो का आकार</label>
+<select id="format">
+<option>16:9 YouTube</option>
+<option>9:16 Shorts / Reels</option>
+</select>
+<button onclick="generate()">✨ Generate Video Plan</button>
+</div>
+<div class="card">
+<h3>आपका वीडियो प्लान</h3>
+<div id="result">आपकी कहानी का वीडियो प्लान यहाँ दिखाई देगा।</div>
+<button onclick="downloadPlan()">⬇️ Download Plan</button>
+<p class="small">यह शुरुआती डेमो है। अभी यह वीडियो प्लान बनाता है, असली AI वीडियो नहीं।</p>
+</div>
+</main>
+<script>
+let plan="";
+function generate(){
+let p=document.getElementById("prompt").value.trim();
+let d=document.getElementById("duration").value;
+let s=document.getElementById("style").value;
+let f=document.getElementById("format").value;
+if(!p){alert("पहले अपनी कहानी लिखें!");return}
+let scenes=Number(d)*2;
+plan="VideoSpark AI - Video Plan\n\n"+
+"कहानी: "+p+"\n"+
+"अवधि: "+d+" मिनट\n"+
+"स्टाइल: "+s+"\n"+
+"फॉर्मेट: "+f+"\n\n"+
+"सीन प्लान:\n";
+for(let i=1;i<=scenes;i++){
+plan+="सीन "+i+": "+p+
+" पर आधारित आकर्षक "+s+
+" विजुअल दिखाएँ। हिंदी वॉइसओवर और बैकग्राउंड म्यूजिक जोड़ें।\n\n";
+}
+document.getElementById("result").textContent=plan;
+}
+function downloadPlan(){
+if(!plan){alert("पहले वीडियो प्लान बनाएँ!");return}
+let blob=new Blob([plan],{type:"text/plain;charset=utf-8"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="VideoSpark-AI-Plan.txt";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
