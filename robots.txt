@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://videospark-ai-git-main-videosparkai-1854.vercel.app/sitemap.xml
+Sitemap: https://videospark-ai.vercel.app/sitemap.xml
