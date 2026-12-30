@@ -107,6 +107,35 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 </section>
 
 
+
+<section class="card" id="model-catalog" style="margin:0 0 18px;border-color:#5de1e6">
+<h2 style="margin:0 0 8px;font-size:21px">🤖 AI वीडियो मॉडल चुनें</h2>
+<p style="color:var(--muted);line-height:1.6;margin:0 0 14px">ग्राहक अपनी जरूरत के अनुसार मॉडल देख और चुन सकते हैं। जिन मॉडलों के सामने “जल्द उपलब्ध” है, वे अभी VideoSpark AI से जुड़े नहीं हैं। चयन करने से वीडियो जनरेशन या भुगतान शुरू नहीं होगा।</p>
+<label for="videoModel">वीडियो जनरेशन मॉडल</label>
+<select id="videoModel">
+<option value="auto">सिस्टम की सलाह — लागत के अनुसार</option>
+<optgroup label="टेक्स्ट / इमेज से वीडियो">
+<option value="runway-gen45">Runway Gen-4.5 — सिनेमैटिक · जल्द उपलब्ध</option>
+<option value="kling-4">Kling 4.0 — हाई-क्वालिटी · जल्द उपलब्ध</option>
+<option value="seedance-25">Seedance 2.5 — मल्टी-सीन · जल्द उपलब्ध</option>
+<option value="wan-30">Wan 3.0 — बजट विकल्प · जल्द उपलब्ध</option>
+<option value="ltx-25">LTX-2.5 — कम लागत विकल्प · जल्द उपलब्ध</option>
+</optgroup>
+<optgroup label="AI Presenter / Avatar">
+<option value="heygen">HeyGen — AI Presenter / Avatar · जल्द उपलब्ध</option>
+</optgroup>
+</select>
+<div class="row">
+<div><label for="modelQuality">वीडियो गुणवत्ता</label><select id="modelQuality"><option>मॉडल के अनुसार</option><option>480p — कम लागत</option><option>720p — संतुलित</option><option>1080p — उच्च गुणवत्ता</option></select></div>
+<div><label for="modelInput">इनपुट प्रकार</label><select id="modelInput"><option>Text to Video</option><option>Image to Video</option><option>AI Avatar / Presenter</option></select></div>
+</div>
+<div style="margin-top:14px;padding:12px;border:1px solid #3b5275;border-radius:11px;background:#101b32">
+<b id="modelStatus">मॉडल चयन: सिस्टम की सलाह</b>
+<p id="modelDescription" class="tiny">अभी कोई बाहरी AI वीडियो मॉडल लाइव कनेक्ट नहीं है। API और लागत जाँचने के बाद मॉडल उपलब्ध किए जाएँगे।</p>
+</div>
+<p class="tiny">मॉडल के नाम संबंधित सेवाओं के उदाहरण हैं; उनकी उपलब्धता, क्षेत्रीय समर्थन, API अनुमति और कीमत बदल सकती है। ग्राहक से भुगतान लेने से पहले हर मॉडल का वास्तविक खर्च और सर्वर-साइड भुगतान सत्यापन लागू करना जरूरी है।</p>
+</section>
+
 <section class="card" id="pricing" style="margin:0 0 18px;border-color:#9b7bff">
 <h2 style="margin:0 0 8px;font-size:21px">💎 VideoSpark AI — प्रस्तावित वीडियो प्लान</h2>
 <p style="color:var(--muted);line-height:1.6;margin:0 0 14px">शुरुआती मूल्य सूची। रोज़ एक 1 मिनट तक का वीडियो मुफ्त। 1 मिनट से लंबा वीडियो भुगतान वाला होगा; भुगतान सुविधा अभी सक्रिय नहीं है।</p>
@@ -365,6 +394,21 @@ $("copySupportMessage")?.addEventListener("click",async()=>{
  const message="VideoSpark AI सहायता अनुरोध\\nसमस्या: [यहाँ समस्या लिखें]\\nकिस चरण पर समस्या आई: [प्लान/आवाज़/तस्वीर/वीडियो डाउनलोड]\\nडिवाइस/ब्राउज़र: "+navigator.userAgent+"\\nवेबसाइट: "+location.href+"\\nमैंने कोशिश की: [किए गए उपाय]";
  try{await navigator.clipboard.writeText(message);$("supportStatus").textContent="सहायता संदेश कॉपी हो गया। इसे ChatGPT में paste करके अपनी समस्या बताएं।";}
  catch(e){$("supportStatus").textContent="कॉपी नहीं हो पाया। कृपया ब्राउज़र में clipboard की अनुमति दें या पेज refresh करें।";}
+});
+
+
+const modelDescriptions={
+ auto:["मॉडल चयन: सिस्टम की सलाह","लागत और उपलब्धता जाँचने के बाद उपयुक्त मॉडल चुना जाएगा।"],
+ "runway-gen45":["Runway Gen-4.5 · जल्द उपलब्ध","उच्च गुणवत्ता वाला सिनेमैटिक मॉडल। API कनेक्शन और वास्तविक लागत सत्यापन बाकी है।"],
+ "kling-4":["Kling 4.0 · जल्द उपलब्ध","वीडियो मॉडल विकल्प। API कनेक्शन और वास्तविक लागत सत्यापन बाकी है।"],
+ "seedance-25":["Seedance 2.5 · जल्द उपलब्ध","वीडियो मॉडल विकल्प। API कनेक्शन और वास्तविक लागत सत्यापन बाकी है।"],
+ "wan-30":["Wan 3.0 · जल्द उपलब्ध","संभावित कम लागत विकल्प। API कनेक्शन और वास्तविक लागत सत्यापन बाकी है।"],
+ "ltx-25":["LTX-2.5 · जल्द उपलब्ध","संभावित कम लागत विकल्प। API कनेक्शन और वास्तविक लागत सत्यापन बाकी है।"],
+ heygen:["HeyGen · जल्द उपलब्ध","AI Presenter/Avatar विकल्प। API कनेक्शन और वास्तविक लागत सत्यापन बाकी है।"]
+};
+$("videoModel")?.addEventListener("change",()=>{
+ const item=modelDescriptions[$("videoModel").value]||modelDescriptions.auto;
+ $("modelStatus").textContent=item[0];$("modelDescription").textContent=item[1];
 });
 
 $("generate").addEventListener("click",makePlan);
