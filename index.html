@@ -112,6 +112,41 @@ textarea::placeholder,input::placeholder{color:#8993a3!important}
 a{color:#5140a5}
 input:focus,textarea:focus,select:focus{border-color:#8064df!important;box-shadow:0 0 0 3px #8064df20!important}
 
+
+/* Amazon-inspired marketplace storefront */
+.shop-shell{margin:18px 0 24px;background:#fff;border:1px solid #dce3ed;border-radius:18px;overflow:hidden;color:#172033;box-shadow:0 12px 34px #1720330b}
+.shop-topline{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 22px 18px;background:linear-gradient(110deg,#f5f8ff,#eef7fb)}
+.shop-kicker{font-size:11px;letter-spacing:1.5px;font-weight:850;color:#5268a5}
+.shop-topline h1{font-size:clamp(22px,4vw,31px);margin:7px 0 5px;color:#172033}
+.shop-topline p,.shop-section-heading p{margin:0;color:#687386;font-size:13px;line-height:1.55}
+.shop-sell-link{flex-shrink:0;background:#172b49;color:#fff!important;text-decoration:none;padding:11px 14px;border-radius:9px;font-weight:750;font-size:13px}
+.shop-search-row{display:flex;gap:10px;padding:16px 20px 12px}
+.shop-search{display:flex;align-items:center;gap:10px;flex:1;margin:0;padding:0 14px;border:2px solid #d9e0eb;border-radius:10px;background:#fff;color:#53627a}
+.shop-search:focus-within{border-color:#e6a23b;box-shadow:0 0 0 3px #e6a23b20}
+.shop-search span{font-size:25px;line-height:1}
+.shop-search input{width:100%;min-width:0;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:12px 0!important;color:#172033!important;font:inherit}
+#shopSort{width:auto;min-width:145px;border-radius:10px;background:#fff!important;color:#263247!important}
+.shop-categories{display:flex;gap:8px;overflow-x:auto;padding:0 20px 15px;border-bottom:1px solid #e9edf3}
+.shop-categories button{white-space:nowrap;background:#f2f5f9;color:#33425a;border:1px solid #dfe5ed;padding:8px 13px;border-radius:20px;font-size:12px}
+.shop-categories button.active{background:#172b49;color:#fff;border-color:#172b49}
+.shop-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 20px 12px}
+.shop-section-heading h2{margin:0 0 4px;font-size:19px;color:#172033}
+.shop-trust{font-size:11px;color:#24744d;background:#eaf7ef;padding:7px 10px;border-radius:20px;white-space:nowrap}
+.shop-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:0 20px 18px}
+.shop-product-card{min-width:0;border:1px solid #e0e6ee;border-radius:12px;overflow:hidden;background:#fff;transition:box-shadow .18s,transform .18s}
+.shop-product-card:hover{box-shadow:0 8px 22px #17203312;transform:translateY(-2px)}
+.shop-product-visual{height:112px;display:grid;place-items:center;background:linear-gradient(135deg,#f0f4fa,#e8f2f5);font-size:42px}
+.shop-product-body{padding:12px}
+.shop-product-category{display:inline-block;font-size:10px;font-weight:750;color:#5268a5;background:#eff2fb;padding:4px 7px;border-radius:20px}
+.shop-product-body h3{font-size:15px;line-height:1.35;margin:9px 0 6px;color:#172033;overflow-wrap:anywhere}
+.shop-product-description{font-size:12px;color:#687386;line-height:1.5;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:54px}
+.shop-product-price{font-size:20px;font-weight:850;color:#172033;margin:12px 0 9px}
+.shop-product-action a{display:block;text-align:center;background:#ffd978;color:#263247;text-decoration:none;padding:9px 8px;border-radius:8px;font-size:12px;font-weight:800}
+.shop-product-action span{display:block;font-size:11px;color:#7b8493;text-align:center;padding:7px 0}
+.shop-empty{grid-column:1/-1;text-align:center;padding:32px 14px;border:1px dashed #cbd5e1;border-radius:12px;color:#667386;font-size:13px}
+.shop-footnote{margin:0;padding:12px 20px;background:#fff8e8;color:#76551a;font-size:11px;line-height:1.55;border-top:1px solid #f3e5c2}
+@media(max-width:680px){.shop-topline{align-items:flex-start;flex-direction:column;padding:20px 16px 15px}.shop-sell-link{width:100%;text-align:center}.shop-search-row{padding:13px 14px 10px;flex-direction:column}.shop-search{min-height:45px}#shopSort{width:100%;min-height:42px}.shop-categories{padding-left:14px;padding-right:14px}.shop-section-heading{padding:16px 14px 10px;align-items:flex-start;flex-direction:column}.shop-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 12px 15px}.shop-product-visual{height:88px}.shop-product-body{padding:10px}.shop-product-body h3{font-size:13px}.shop-product-price{font-size:17px}.shop-trust{white-space:normal}.shop-footnote{padding:11px 14px}}
+
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -119,6 +154,65 @@ input:focus,textarea:focus,select:focus{border-color:#8064df!important;box-shado
 <body>
 <header><div class="logo">🎬 <span>VideoSpark AI</span></div><p>अपनी कहानी से वीडियो का पूरा प्लान तैयार करें</p><button id="installAppBtn" class="secondary" type="button" hidden style="margin-top:12px">ऐप इंस्टॉल करें</button><p id="installAppStatus" class="tiny" role="status"></p></header>
 <main>
+
+<section class="shop-shell" id="shop-home" aria-label="VideoSpark AI Shopping Store">
+  <div class="shop-topline"><div><span class="shop-kicker">VIDEOSPARK AI MARKETPLACE</span><h1>हर ज़रूरत की खरीदारी, एक जगह</h1><p>Products खोजें, कीमत देखें और भरोसेमंद sellers की listings browse करें।</p></div><a href="#marketplace-seller" class="shop-sell-link">अपना Product बेचें</a></div>
+  <div class="shop-search-row"><label class="shop-search" for="shopSearch"><span aria-hidden="true">⌕</span><input id="shopSearch" type="search" placeholder="Product, category या keyword खोजें..." autocomplete="off"></label><select id="shopSort" aria-label="Products sort करें"><option value="newest">नए पहले</option><option value="price-low">कीमत: कम से ज़्यादा</option><option value="price-high">कीमत: ज़्यादा से कम</option><option value="name">नाम A–Z</option></select></div>
+  <div class="shop-categories" id="shopCategories" aria-label="Product categories"><button type="button" class="active" data-category="all">सभी Products</button><button type="button" data-category="Digital">Digital</button><button type="button" data-category="Education">Education</button><button type="button" data-category="Fashion">Fashion</button><button type="button" data-category="Services">Services</button></div>
+  <div class="shop-section-heading"><div><h2>आज की Shopping</h2><p id="shopResultCount">Approved products लोड हो रहे हैं…</p></div><span class="shop-trust">✓ Review के बाद Approved listings</span></div>
+  <div id="marketplaceProducts" class="shop-product-grid" role="status" aria-live="polite"><div class="shop-empty">Products लोड हो रहे हैं…</div></div>
+  <p class="shop-footnote">अभी यह product discovery catalog है। सुरक्षित checkout, online payment, order tracking और returns की सुविधा तैयार होने तक खरीदारी का भुगतान इस वेबसाइट पर न करें।</p>
+</section>
+<script>
+(function(){
+  const root=document.getElementById("shop-home");
+  if(!root)return;
+  const grid=document.getElementById("marketplaceProducts");
+  const search=document.getElementById("shopSearch");
+  const sort=document.getElementById("shopSort");
+  const categories=document.getElementById("shopCategories");
+  const count=document.getElementById("shopResultCount");
+  let products=[],activeCategory="all";
+  const rupees=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(n||0)/100);
+  const escapeText=value=>String(value??"");
+  function render(){
+    const term=search.value.trim().toLocaleLowerCase();
+    let list=products.filter(p=>{
+      const matchesCategory=activeCategory==="all"||String(p.category||"").toLocaleLowerCase()===activeCategory.toLocaleLowerCase();
+      const haystack=[p.product_title,p.category,p.description].join(" ").toLocaleLowerCase();
+      return matchesCategory&&haystack.includes(term);
+    });
+    if(sort.value==="price-low")list.sort((a,b)=>Number(a.price_paise)-Number(b.price_paise));
+    else if(sort.value==="price-high")list.sort((a,b)=>Number(b.price_paise)-Number(a.price_paise));
+    else if(sort.value==="name")list.sort((a,b)=>String(a.product_title).localeCompare(String(b.product_title)));
+    else list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    count.textContent=list.length+" Product"+(list.length===1?"":"s")+" मिले";
+    grid.replaceChildren();
+    if(!list.length){const empty=document.createElement("div");empty.className="shop-empty";empty.textContent=products.length?"इस खोज में कोई Product नहीं मिला। Search या Category बदलकर देखें।":"अभी कोई approved product उपलब्ध नहीं है। नए products मंज़ूर होने पर यहाँ दिखाई देंगे।";grid.append(empty);return;}
+    list.forEach(p=>{
+      const card=document.createElement("article");card.className="shop-product-card";
+      const visual=document.createElement("div");visual.className="shop-product-visual";visual.setAttribute("aria-hidden","true");visual.textContent="🛍️";
+      const body=document.createElement("div");body.className="shop-product-body";
+      const category=document.createElement("span");category.className="shop-product-category";category.textContent=escapeText(p.category);
+      const title=document.createElement("h3");title.textContent=escapeText(p.product_title);
+      const desc=document.createElement("p");desc.className="shop-product-description";desc.textContent=escapeText(p.description);
+      const price=document.createElement("div");price.className="shop-product-price";price.textContent=rupees(p.price_paise);
+      const action=document.createElement("div");action.className="shop-product-action";
+      if(p.product_url){const link=document.createElement("a");link.href=p.product_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Seller की जानकारी देखें ↗";action.append(link);}
+      else {const note=document.createElement("span");note.textContent="Seller की बाहरी जानकारी उपलब्ध नहीं";action.append(note);}
+      body.append(category,title,desc,price,action);card.append(visual,body);grid.append(card);
+    });
+  }
+  search.addEventListener("input",render);sort.addEventListener("change",render);
+  categories.addEventListener("click",event=>{
+    const button=event.target.closest("button[data-category]");if(!button)return;
+    activeCategory=button.dataset.category;
+    categories.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));render();
+  });
+  fetch("/api/marketplace-products").then(r=>{if(!r.ok)throw new Error("catalog unavailable");return r.json();}).then(data=>{products=Array.isArray(data.products)?data.products:[];render();}).catch(()=>{count.textContent="Catalog अभी उपलब्ध नहीं";grid.textContent="Marketplace catalog अभी लोड नहीं हो पाया। कृपया थोड़ी देर बाद फिर कोशिश करें।";});
+})();
+</script>
+
 <section class="card" id="affiliate-program" style="margin-top:18px;border-color:#9b7bff">
   <h2 style="margin:0 0 8px;font-size:21px">🤝 VideoSpark AI Affiliate Program</h2>
   <p style="color:var(--muted);line-height:1.65;margin:0 0 12px">क्या आप VideoSpark AI को promote करना चाहते हैं? Affiliate partner बनने के लिए नीचे आवेदन भेजें।</p>
@@ -608,31 +702,6 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
 </script>
 
 
-<section class="card" id="marketplace-catalog" style="margin-top:18px">
-  <h2 style="margin:0 0 8px;font-size:21px">🛒 Approved Marketplace Products</h2>
-  <p class="tiny">यहाँ केवल जाँच और मंज़ूरी के बाद के products दिखेंगे। अभी इस catalog में checkout या payment नहीं है।</p>
-  <div id="marketplaceProducts" class="empty" role="status">मंज़ूर products लोड हो रहे हैं…</div>
-</section>
-<script>
-(function(){
-  const catalog=document.getElementById("marketplaceProducts");
-  if(!catalog)return;
-  const rupees=n=>"₹"+(Number(n||0)/100).toFixed(2);
-  fetch("/api/marketplace-products").then(r=>r.ok?r.json():Promise.reject()).then(data=>{
-    catalog.replaceChildren();
-    if(!data.products||!data.products.length){catalog.textContent="अभी कोई approved product उपलब्ध नहीं है।";return;}
-    data.products.forEach(product=>{
-      const card=document.createElement("article");card.className="scene";
-      const title=document.createElement("b");title.textContent=product.product_title;
-      const category=document.createElement("p");category.className="tiny";category.textContent=product.category+" · "+rupees(product.price_paise);
-      const desc=document.createElement("p");desc.textContent=product.description;
-      card.append(title,category,desc);
-      if(product.product_url){const link=document.createElement("a");link.href=product.product_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Seller की Product जानकारी देखें";card.append(link);}
-      catalog.append(card);
-    });
-  }).catch(()=>{catalog.textContent="Marketplace catalog अभी उपलब्ध नहीं है।";});
-})();
-</script>
 
 <footer style="text-align:center;padding:24px 16px 34px;color:#aab6d1;font-size:13px;border-top:1px solid #ffffff18">
   <p>© 2026 VideoSpark AI. सभी अधिकार सुरक्षित।</p>
