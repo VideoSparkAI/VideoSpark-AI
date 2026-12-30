@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
   const commissionBps = Math.round(rawCommission * 100);
   const pricePaise = Math.round(rawPrice * 100);
   try {
-    const response = await fetch(supabaseUrl.replace(/\\/$/, "") + "/rest/v1/marketplace_submissions", {
+    const response = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/marketplace_submissions", {
       method: "POST",
       headers: {
         apikey: serviceKey,
