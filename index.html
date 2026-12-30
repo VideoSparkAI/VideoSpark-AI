@@ -5,6 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090d1d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <meta name="description" content="VideoSpark AI के मुफ्त वीडियो प्लानर से अपनी कहानी का शुरुआती सीन-बाय-सीन स्टोरीबोर्ड और प्रोडक्शन प्लान तैयार करें।">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://videospark-ai.vercel.app/">
@@ -90,7 +93,7 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<header><div class="logo">🎬 <span>VideoSpark AI</span></div><p>अपनी कहानी से वीडियो का पूरा प्लान तैयार करें</p></header>
+<header><div class="logo">🎬 <span>VideoSpark AI</span></div><p>अपनी कहानी से वीडियो का पूरा प्लान तैयार करें</p><button id="installAppBtn" class="secondary" type="button" hidden style="margin-top:12px">ऐप इंस्टॉल करें</button><p id="installAppStatus" class="tiny" role="status"></p></header>
 <main>
 <section class="intro"><h2>✨ आपका क्रिएटिव वीडियो स्टूडियो</h2><p>कहानी लिखें, वीडियो सेटिंग चुनें और एक शुरुआती सीन-बाय-सीन स्टोरीबोर्ड तैयार करें।</p></section>
 <section class="card" style="margin:0 0 18px;border-color:#5de1e6">
@@ -507,5 +510,14 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
 
 
 
+<script>
+let deferredInstallPrompt=null;
+const installButton=document.getElementById("installAppBtn");
+const installStatus=document.getElementById("installAppStatus");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false;});
+installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){installStatus.textContent="Chrome मेन्यू में Add to Home screen / Install app चुनें।";return;}deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;installStatus.textContent=choice.outcome==="accepted"?"VideoSpark AI इंस्टॉल हो रहा है।":"इंस्टॉल अभी नहीं किया गया।";deferredInstallPrompt=null;installButton.hidden=true;});
+window.addEventListener("appinstalled",()=>{installStatus.textContent="VideoSpark AI आपके फोन में इंस्टॉल हो गया।";installButton.hidden=true;});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("App offline setup unavailable",error)));}
+</script>
 </body>
 </html>
