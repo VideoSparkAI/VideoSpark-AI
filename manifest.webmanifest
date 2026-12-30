@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "VideoSpark AI",
+  "short_name": "VideoSpark",
+  "description": "अपनी कहानी से वीडियो प्लान और स्टोरीबोर्ड तैयार करें।",
+  "lang": "hi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d1d",
+  "theme_color": "#090d1d",
+  "categories": [
+    "productivity",
+    "video"
+  ],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
