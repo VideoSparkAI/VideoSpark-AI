@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("https".equals(uri.getScheme()) && "videospark-ai.vercel.app".equals(uri.getHost())) return false;
+                if ("https".equals(uri.getScheme()) && ("videospark-ai.vercel.app".equals(uri.getHost()) || (uri.getHost() != null && uri.getHost().endsWith(".supabase.co")))) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
                 catch (Exception e) { Toast.makeText(MainActivity.this, "Link open nahi ho paya", Toast.LENGTH_SHORT).show(); }
                 return true;
