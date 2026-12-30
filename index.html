@@ -543,6 +543,7 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
     <label for="marketDescription">Product का विवरण</label><textarea id="marketDescription" name="description" required minlength="20" maxlength="3000" placeholder="Product या service की पूरी जानकारी लिखें।" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit;min-height:100px"></textarea>
     <label for="marketPrice">बिक्री की कीमत (₹)</label><input id="marketPrice" name="price_inr" type="number" required min="1" max="10000000" step="0.01" placeholder="1000" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
     <label for="marketCommission">Affiliate commission (%) — आप तय करें</label><input id="marketCommission" name="affiliate_commission_percent" type="number" required min="0" max="90" step="0.5" value="20" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="marketVerificationDocument">Verification document की फोटो (ज़रूरी)</label><input id="marketVerificationDocument" name="verification_document" type="file" accept="image/jpeg,image/png,image/webp" required style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit"><p class="tiny">केवल JPG, PNG या WEBP फोटो; अधिकतम 3 MB। ज़रूरत के अनुसार PAN, GST या business proof में से संबंधित दस्तावेज़ दें। Aadhaar अनिवार्य नहीं है। फोटो निजी रहेगी और केवल verification के लिए Admin देख सकेगा। कृपया अनावश्यक निजी जानकारी वाली फोटो अपलोड न करें।</p>
     <label for="marketProductUrl">Product URL (वैकल्पिक)</label><input id="marketProductUrl" name="product_url" type="url" maxlength="1000" placeholder="https://..." style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
     <div style="position:absolute;left:-10000px" aria-hidden="true"><label for="marketWebsite">Website</label><input id="marketWebsite" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="btns"><button class="primary" id="marketplaceSubmit" type="submit">Product आवेदन भेजें</button></div>
@@ -574,8 +575,16 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
     button.disabled = true;
     button.textContent = "भेजा जा रहा है...";
     status.textContent = "Product आवेदन भेजा जा रहा है।";
-    const data = Object.fromEntries(new FormData(form).entries());
+    const formData = new FormData(form);
+    const documentFile = formData.get("verification_document");
     try {
+      if (!documentFile || !documentFile.size) throw new Error("Verification document की फोटो अपलोड करें।");
+      if (documentFile.size > 3 * 1024 * 1024) throw new Error("फोटो 3 MB से छोटी रखें।");
+      if (!["image/jpeg","image/png","image/webp"].includes(documentFile.type)) throw new Error("केवल JPG, PNG या WEBP फोटो अपलोड करें।");
+      const documentBase64 = await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("फोटो पढ़ी नहीं जा सकी।"));reader.readAsDataURL(documentFile);});
+      const data = Object.fromEntries(Array.from(formData.entries()).filter(([key])=>key!=="verification_document"));
+      data.verification_document_base64 = documentBase64;
+      data.verification_document_mime = documentFile.type;
       const response = await fetch("/api/marketplace-submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -644,6 +653,7 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
       const split=document.createElement("p");split.className="tiny";split.textContent="Affiliate "+(item.requested_affiliate_commission_bps/100)+"% · Platform 10% · Seller "+(item.seller_share_bps/100)+"%";
       const desc=document.createElement("p");desc.textContent=item.description;
       card.append(heading,info,split,desc);
+      if(item.verification_document_url){const doc=document.createElement("a");doc.href=item.verification_document_url;doc.target="_blank";doc.rel="noopener noreferrer";doc.textContent="Verification document देखें (10 मिनट का निजी लिंक)";doc.style.display="inline-block";doc.style.margin="8px 0";card.append(doc);}else{const missing=document.createElement("p");missing.className="tiny";missing.textContent="Verification document उपलब्ध नहीं है।";card.append(missing);}
       ["approved","rejected","paused","pending"].forEach(next=>{
         const button=document.createElement("button");button.type="button";button.className="secondary";button.style.margin="5px";button.textContent=next==="approved"?"मंज़ूर करें":next==="rejected"?"अस्वीकार करें":next==="paused"?"रोकें":"Pending करें";
         button.addEventListener("click",async()=>{
