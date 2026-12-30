@@ -112,13 +112,13 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 <label for="prompt">वीडियो की कहानी या विषय</label>
 <textarea id="prompt" maxlength="1800" placeholder="उदाहरण: एक छोटे गाँव का बच्चा अंतरिक्ष यात्री बनने का सपना देखता है..."></textarea>
 <div class="row">
-<div><label for="duration">अवधि</label><select id="duration"><option value="1">1 मिनट</option><option value="3">3 मिनट</option><option value="5" selected>5 मिनट</option><option value="10">10 मिनट</option></select></div>
+<div><label for="duration">अवधि</label><select id="duration"><option value="1">1 मिनट</option><option value="3">3 मिनट</option><option value="5" selected>5 मिनट</option><option value="10">10 मिनट — भुगतान वाला</option></select></div>
 <div><label for="format">फॉर्मेट</label><select id="format"><option value="16:9">16:9 YouTube</option><option value="9:16">9:16 Shorts / Reels</option><option value="1:1">1:1 Square</option></select></div>
 </div>
 <label for="style">वीडियो स्टाइल</label><select id="style"><option>3D Cartoon Animation</option><option>Realistic Cinematic</option><option>Educational Facts</option><option>Story Animation</option><option>Documentary</option><option>Anime</option></select>
 <label for="language">वॉइसओवर भाषा</label><select id="language"><option>हिंदी</option><option>English</option><option>Hinglish</option></select>
 <div class="btns"><button class="primary" id="generate">✨ वीडियो प्लान बनाएँ</button><button class="secondary" id="sample">उदाहरण</button></div>
-<p class="tiny">यह टूल आपके इनपुट के आधार पर टेम्पलेट से स्टोरीबोर्ड और प्रोडक्शन प्लान बनाता है; यह AI से कहानी नहीं लिखता और MP4 वीडियो रेंडर नहीं करता।</p>
+<p id="durationNotice" class="tiny" role="status">मुफ्त सीमा: रोज़ 1 वीडियो, अधिकतम 5 मिनट। 5 मिनट से लंबा वीडियो बनाने पर भुगतान वाला प्लान चाहिए। भुगतान सुविधा अभी जोड़ी नहीं गई है।</p><p class="tiny">यह टूल आपके इनपुट के आधार पर टेम्पलेट से स्टोरीबोर्ड और प्रोडक्शन प्लान बनाता है; यह AI से कहानी नहीं लिखता और MP4 वीडियो रेंडर नहीं करता।</p>
 </section>
 <section class="card">
 <h3>आपका स्टोरीबोर्ड</h3>
@@ -127,7 +127,7 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 <div class="notice">ध्यान दें: यह फ्री फ्रंट-एंड डेमो है। इसमें कोई paid API या hidden API key शामिल नहीं है।</div>
 <div style="margin-top:16px;padding:14px;border:1px solid #3b5275;border-radius:12px;background:#101b32">
 <h3 style="margin:0 0 8px">🎥 स्टोरीबोर्ड प्रीव्यू वीडियो</h3>
-<p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 10px">अपने चुने हुए 1, 3, 5 या 10 मिनट के पूरे समय का सरल 2D कार्टून-स्टाइल वीडियो बनाएँ। हर सीन के लिए अपनी तस्वीरें और बैकग्राउंड म्यूजिक जोड़ सकते हैं।</p>
+<p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 10px">अपने चुने हुए 1, 3 या 5 मिनट के पूरे समय का सरल 2D कार्टून-स्टाइल वीडियो बनाएँ। मुफ्त सीमा रोज़ एक वीडियो है। हर सीन के लिए अपनी तस्वीरें और बैकग्राउंड म्यूजिक जोड़ सकते हैं।</p>
 <label for="sceneImages">हर सीन की तस्वीरें (वैकल्पिक, क्रम से चुनें)</label><input id="sceneImages" type="file" accept="image/*" multiple style="width:100%;color:var(--muted);font-size:13px">
 <p class="tiny">पहली तस्वीर सीन 1, दूसरी तस्वीर सीन 2 के लिए होगी। जितनी तस्वीरें चुनेंगे, उतने शुरुआती सीन में वे दिखाई देंगी। तस्वीरें आपके डिवाइस पर ही प्रोसेस होंगी।</p>
 <div style="margin-top:16px;padding:14px;border:1px solid #5de1e6;border-radius:12px;background:#101b32">
@@ -167,6 +167,7 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 const $=id=>document.getElementById(id);let planText="";let videoScenes=[];
 function makePlan(){
  const prompt=$("prompt").value.trim(),duration=Number($("duration").value),style=$("style").value,format=$("format").value,language=$("language").value;
+ if(duration>5){$("durationNotice").textContent="5 मिनट से लंबा वीडियो भुगतान वाले प्लान में मिलेगा। भुगतान सुविधा अभी उपलब्ध नहीं है; अभी 5 मिनट या कम चुनें।";alert("5 मिनट से लंबा वीडियो बनाने के लिए भुगतान वाला प्लान चाहिए। भुगतान सुविधा अभी उपलब्ध नहीं है।");return;}
  if(!prompt){$("prompt").focus();alert("पहले अपनी कहानी या वीडियो का विषय लिखें।");return}
  const count=Math.max(2,duration*2),totalSeconds=duration*60;
  const title=prompt.replace(/[.!?।]+$/,"").trim();
@@ -258,6 +259,10 @@ function makePlan(){
 
 async function exportStoryboardVideo(){
  if(!videoScenes.length){alert("पहले वीडियो प्लान बनाएँ।");return}
+ const chosenMinutes=Number($("duration").value)||1;
+ if(chosenMinutes>5){alert("5 मिनट से लंबा वीडियो भुगतान वाले प्लान में मिलेगा। भुगतान सुविधा अभी उपलब्ध नहीं है।");return;}
+ const dailyKey="videospark_free_video_"+new Date().toLocaleDateString("en-CA");
+ try{if(localStorage.getItem(dailyKey)==="used"){alert("आज का आपका मुफ्त वीडियो बन चुका है। अगला मुफ्त वीडियो कल बना सकेंगे। अधिक वीडियो के लिए भुगतान वाला प्लान जल्द उपलब्ध होगा।");return;}}catch(e){alert("इस ब्राउज़र में दैनिक मुफ्त सीमा जाँची नहीं जा सकी। कृपया ब्राउज़र सेटिंग जाँचें।");return}
  const status=$("videoStatus"),button=$("makeVideo");
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="इस ब्राउज़र में वीडियो रिकॉर्डिंग सपोर्ट नहीं है। Chrome का नया संस्करण इस्तेमाल करें।";return}
  const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;
@@ -293,7 +298,6 @@ async function exportStoryboardVideo(){
   const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("रिकॉर्डिंग में समस्या हुई"))});
   const wrap=(txt,max)=>{const words=String(txt).split(/\s+/),out=[];let line="";for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>max&&line){out.push(line);line=w}else line=test}if(line)out.push(line);return out};
   const draw=(txt,x,y,max,lineH,limit)=>wrap(txt,max).slice(0,limit).forEach((line,i)=>ctx.fillText(line,x,y+i*lineH));
-  const chosenMinutes=Number($("duration").value)||1;
   const total=chosenMinutes*60*1000,per=total/videoScenes.length;
   button.disabled=true;status.textContent="वीडियो रिकॉर्ड हो रहा है… इस टैब को खुला रखें।";
   if(audioElement){try{await audioElement.play()}catch(e){throw new Error("बैकग्राउंड म्यूजिक नहीं चल पाया। दूसरी ऑडियो फाइल चुनें या म्यूजिक हटाकर फिर कोशिश करें।")}}
@@ -329,7 +333,8 @@ async function exportStoryboardVideo(){
   recorder.stop();await stopped;
   const url=URL.createObjectURL(new Blob(chunks,{type:"video/webm"})),a=document.createElement("a");
   a.href=url;a.download="VideoSpark-AI-Storyboard-Video.webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  status.textContent="वीडियो तैयार है। WebM फाइल डाउनलोड हो गई।";
+  try{localStorage.setItem(dailyKey,"used");}catch(e){}
+  status.textContent="आज का मुफ्त वीडियो तैयार है। WebM फाइल डाउनलोड हो गई। कल अगला मुफ्त वीडियो बना सकेंगे।";
  }catch(e){status.textContent="वीडियो नहीं बन पाया: "+(e.message||"अज्ञात समस्या")}
  finally{button.disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioElement){audioElement.pause();URL.revokeObjectURL(audioElement.src)}if(voiceElement){voiceElement.pause();URL.revokeObjectURL(voiceElement.src)}if(audioContext)await audioContext.close().catch(()=>{});sceneImageObjects.forEach(item=>{if(item?.url)URL.revokeObjectURL(item.url)})}
 }
@@ -339,6 +344,7 @@ $("copyAiVoiceScript")?.addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(field.value);$("aiVoiceScriptStatus").textContent="वॉइसओवर टेक्स्ट कॉपी हो गया। अब Voice Lab में paste करें।";}
  catch(e){field.focus();field.select();$("aiVoiceScriptStatus").textContent="टेक्स्ट select कर दिया है; Copy चुनें।";}
 });
+$("duration").addEventListener("change",()=>{const d=Number($("duration").value);$("durationNotice").textContent=d>5?"5 मिनट से लंबा वीडियो भुगतान वाले प्लान में मिलेगा। भुगतान सुविधा अभी उपलब्ध नहीं है।":"मुफ्त सीमा: रोज़ 1 वीडियो, अधिकतम 5 मिनट। 5 मिनट से लंबा वीडियो बनाने पर भुगतान वाला प्लान चाहिए। भुगतान सुविधा अभी जोड़ी नहीं गई है।";});
 $("makeVideo").addEventListener("click",exportStoryboardVideo);
 $("generate").addEventListener("click",makePlan);
 $("sample").addEventListener("click",()=>{$("prompt").value="एक छोटे गाँव की लड़की विज्ञान की मदद से अपने गाँव में पानी की समस्या हल करती है।";$("duration").value="3";$("style").value="3D Cartoon Animation";});
