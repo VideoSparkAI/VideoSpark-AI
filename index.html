@@ -119,6 +119,63 @@ input:focus,textarea:focus,select:focus{border-color:#8064df!important;box-shado
 <body>
 <header><div class="logo">🎬 <span>VideoSpark AI</span></div><p>अपनी कहानी से वीडियो का पूरा प्लान तैयार करें</p><button id="installAppBtn" class="secondary" type="button" hidden style="margin-top:12px">ऐप इंस्टॉल करें</button><p id="installAppStatus" class="tiny" role="status"></p></header>
 <main>
+<section class="card" id="affiliate-program" style="margin-top:18px;border-color:#9b7bff">
+  <h2 style="margin:0 0 8px;font-size:21px">🤝 VideoSpark AI Affiliate Program</h2>
+  <p style="color:var(--muted);line-height:1.65;margin:0 0 12px">क्या आप VideoSpark AI को promote करना चाहते हैं? Affiliate partner बनने के लिए नीचे आवेदन भेजें।</p>
+  <div style="padding:14px;border:1px solid #3b5275;border-radius:12px;background:#101b32">
+    <b>कैसे काम करेगा?</b>
+    <ol style="color:var(--muted);line-height:1.8;padding-left:20px">
+      <li>आप आवेदन भेजेंगे; आवेदन की स्थिति pending रहेगी।</li>
+      <li>समीक्षा और मंज़ूरी के बाद unique referral code दिया जाएगा।</li>
+      <li>Active referral link से आने वाले clicks रिकॉर्ड होंगे।</li>
+      <li>Paid order commission और payout अभी चालू नहीं हैं; नियम तय होने और सुरक्षित payment verification के बाद ही शुरू होंगे।</li>
+    </ol>
+  </div>
+  <form id="affiliateApplicationForm" style="margin-top:14px">
+    <label for="affiliateName">आपका नाम</label><input id="affiliateName" name="name" required maxlength="100" autocomplete="name" placeholder="पूरा नाम" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="affiliateEmail">ईमेल</label><input id="affiliateEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="affiliatePlatform">आप कहाँ promote करेंगे?</label><input id="affiliatePlatform" name="promotion_platform" maxlength="300" placeholder="YouTube / Instagram / Website / अन्य" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="affiliateAudience">आपकी अनुमानित audience</label><input id="affiliateAudience" name="audience_size" maxlength="100" placeholder="जैसे 5,000 followers (वैकल्पिक)" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <div style="position:absolute;left:-10000px" aria-hidden="true"><label for="affiliateWebsite">Website</label><input id="affiliateWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="btns"><button class="primary" id="affiliateSubmit" type="submit">Affiliate आवेदन भेजें</button></div>
+    <p id="affiliateApplicationStatus" class="tiny" role="status" aria-live="polite">आवेदन भेजने पर आपकी जानकारी समीक्षा के लिए सुरक्षित रूप से सेव होगी।</p>
+  </form>
+  <p class="tiny">आवेदन भेजना मुफ्त है। आवेदन मंज़ूर होने या कमाई की गारंटी नहीं है। Commission दर और payout terms अभी तय नहीं हैं।</p>
+</section>
+<script>
+(function () {
+  const form = document.getElementById("affiliateApplicationForm");
+  if (!form) return;
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const button = document.getElementById("affiliateSubmit");
+    const status = document.getElementById("affiliateApplicationStatus");
+    button.disabled = true;
+    button.textContent = "भेजा जा रहा है...";
+    status.textContent = "आपका आवेदन भेजा जा रहा है।";
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch("/api/affiliate-apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "आवेदन नहीं भेजा जा सका।");
+      status.textContent = result.message || "आवेदन प्राप्त हुआ।";
+      form.reset();
+    } catch (error) {
+      status.textContent = error.message || "अभी समस्या हुई। कृपया बाद में फिर कोशिश करें।";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Affiliate आवेदन भेजें";
+    }
+  });
+})();
+</script>
+
+
+
 <section class="intro"><h2>✨ आपका क्रिएटिव वीडियो स्टूडियो</h2><p>कहानी लिखें, वीडियो सेटिंग चुनें और एक शुरुआती सीन-बाय-सीन स्टोरीबोर्ड तैयार करें।</p></section>
 <section class="card" style="margin:0 0 18px;border-color:#5de1e6">
 <h3>🎬 अपनी वीडियो योजना यहीं बनाएँ</h3>
@@ -444,61 +501,6 @@ $("copy").addEventListener("click",async()=>{if(!planText)return;try{await navig
 $("download").addEventListener("click",()=>{if(!planText)return;const blob=new Blob([planText],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="VideoSpark-AI-Video-Plan.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 </script>
 
-
-<section class="card" id="affiliate-program" style="margin-top:18px;border-color:#9b7bff">
-  <h2 style="margin:0 0 8px;font-size:21px">🤝 VideoSpark AI Affiliate Program</h2>
-  <p style="color:var(--muted);line-height:1.65;margin:0 0 12px">क्या आप VideoSpark AI को promote करना चाहते हैं? Affiliate partner बनने के लिए नीचे आवेदन भेजें।</p>
-  <div style="padding:14px;border:1px solid #3b5275;border-radius:12px;background:#101b32">
-    <b>कैसे काम करेगा?</b>
-    <ol style="color:var(--muted);line-height:1.8;padding-left:20px">
-      <li>आप आवेदन भेजेंगे; आवेदन की स्थिति pending रहेगी।</li>
-      <li>समीक्षा और मंज़ूरी के बाद unique referral code दिया जाएगा।</li>
-      <li>Active referral link से आने वाले clicks रिकॉर्ड होंगे।</li>
-      <li>Paid order commission और payout अभी चालू नहीं हैं; नियम तय होने और सुरक्षित payment verification के बाद ही शुरू होंगे।</li>
-    </ol>
-  </div>
-  <form id="affiliateApplicationForm" style="margin-top:14px">
-    <label for="affiliateName">आपका नाम</label><input id="affiliateName" name="name" required maxlength="100" autocomplete="name" placeholder="पूरा नाम" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
-    <label for="affiliateEmail">ईमेल</label><input id="affiliateEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
-    <label for="affiliatePlatform">आप कहाँ promote करेंगे?</label><input id="affiliatePlatform" name="promotion_platform" maxlength="300" placeholder="YouTube / Instagram / Website / अन्य" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
-    <label for="affiliateAudience">आपकी अनुमानित audience</label><input id="affiliateAudience" name="audience_size" maxlength="100" placeholder="जैसे 5,000 followers (वैकल्पिक)" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
-    <div style="position:absolute;left:-10000px" aria-hidden="true"><label for="affiliateWebsite">Website</label><input id="affiliateWebsite" name="website" tabindex="-1" autocomplete="off"></div>
-    <div class="btns"><button class="primary" id="affiliateSubmit" type="submit">Affiliate आवेदन भेजें</button></div>
-    <p id="affiliateApplicationStatus" class="tiny" role="status" aria-live="polite">आवेदन भेजने पर आपकी जानकारी समीक्षा के लिए सुरक्षित रूप से सेव होगी।</p>
-  </form>
-  <p class="tiny">आवेदन भेजना मुफ्त है। आवेदन मंज़ूर होने या कमाई की गारंटी नहीं है। Commission दर और payout terms अभी तय नहीं हैं।</p>
-</section>
-<script>
-(function () {
-  const form = document.getElementById("affiliateApplicationForm");
-  if (!form) return;
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    const button = document.getElementById("affiliateSubmit");
-    const status = document.getElementById("affiliateApplicationStatus");
-    button.disabled = true;
-    button.textContent = "भेजा जा रहा है...";
-    status.textContent = "आपका आवेदन भेजा जा रहा है।";
-    const data = Object.fromEntries(new FormData(form).entries());
-    try {
-      const response = await fetch("/api/affiliate-apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "आवेदन नहीं भेजा जा सका।");
-      status.textContent = result.message || "आवेदन प्राप्त हुआ।";
-      form.reset();
-    } catch (error) {
-      status.textContent = error.message || "अभी समस्या हुई। कृपया बाद में फिर कोशिश करें।";
-    } finally {
-      button.disabled = false;
-      button.textContent = "Affiliate आवेदन भेजें";
-    }
-  });
-})();
-</script>
 
 <section class="card" id="help-support" style="margin-top:18px">
   <h2 style="margin:0 0 8px;font-size:21px">🛟 Help &amp; Support — मदद और सहायता</h2>
