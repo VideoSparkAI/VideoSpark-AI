@@ -177,5 +177,10 @@ $("sample").addEventListener("click",()=>{$("prompt").value="एक छोटे
 $("copy").addEventListener("click",async()=>{if(!planText)return;try{await navigator.clipboard.writeText(planText);$("copy").textContent="कॉपी हो गया ✓";setTimeout(()=>$("copy").textContent="कॉपी करें",1800)}catch(e){alert("कॉपी नहीं हो पाया। डाउनलोड बटन इस्तेमाल करें।")}});
 $("download").addEventListener("click",()=>{if(!planText)return;const blob=new Blob([planText],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="VideoSpark-AI-Video-Plan.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 </script>
+
+<footer style="text-align:center;padding:24px 16px 34px;color:#aab6d1;font-size:13px;border-top:1px solid #ffffff18">
+  <p>© 2026 VideoSpark AI. सभी अधिकार सुरक्षित।</p>
+  <p><a href="/privacy.html" style="color:#9bceff;margin:0 10px">Privacy Policy</a><a href="/terms.html" style="color:#9bceff;margin:0 10px">Terms &amp; Conditions</a></p>
+</footer>
 </body>
 </html>
