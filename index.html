@@ -139,10 +139,12 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 
 <p style="color:var(--muted);font-size:13px;line-height:1.6">यह Mithi Tiny का ब्राउज़र डेमो है। इसमें हिंदी महिला (Charvi) और पुरुष (Satvik) आवाज़ उपलब्ध हैं। टेक्स्ट डालकर आवाज़ बनाएँ और ऑडियो डाउनलोड करें। फिर नीचे अपनी रिकॉर्ड की हुई आवाज़ वाले विकल्प में डाउनलोड की गई ऑडियो फाइल चुनें, ताकि उसे वीडियो में जोड़ा जा सके। पहली बार मॉडल लोड होने में समय लग सकता है।</p>
 <iframe title="Mithi Tiny Hindi AI Voice Generator" src="https://huggingface.co/spaces/Oomni/mithi-tiny-demo?embed=true" loading="lazy" allow="autoplay; clipboard-write" style="display:block;width:100%;height:620px;border:1px solid #354466;border-radius:10px;background:#0c1429"></iframe>
-<p class="tiny">नोट: Voice Lab बाहरी ओपन-सोर्स डेमो को इसी पेज में दिखाता है। यह अभी स्टोरीबोर्ड से अपने-आप आवाज़ नहीं बनाता; डाउनलोड की गई ऑडियो फाइल को नीचे चुनना होगा।</p>
+<p class="tiny">अगर यह डेमो इस ऐप के अंदर न खुले, तो इसे सीधे खोलें:</p>
+<p><a href="https://huggingface.co/spaces/Oomni/mithi-tiny-demo" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;background:#273451;color:#edf2ff;border:1px solid #3b4b70;padding:10px 13px;border-radius:10px;font-weight:700">Voice Lab अलग टैब में खोलें ↗</a></p>
+<p class="tiny">नोट: Voice Lab बाहरी ओपन-सोर्स डेमो है। यह अभी स्टोरीबोर्ड से अपने-आप आवाज़ नहीं बनाता; टेक्स्ट वहाँ paste करके ऑडियो डाउनलोड करें और नीचे चुनें।</p>
 </div>
 <label for="voiceFile">अपनी रिकॉर्ड की हुई हिंदी आवाज़ (वैकल्पिक)</label><input id="voiceFile" type="file" accept="audio/*" style="width:100%;color:var(--muted);font-size:13px">
-<p class="tiny">पहले मोबाइल में अपनी कहानी की आवाज़ रिकॉर्ड करें, फिर यहाँ ऑडियो फाइल चुनें। आवाज़ वीडियो में जोड़ी जाएगी।</p>
+<p class="tiny">Voice Lab से डाउनलोड की गई ऑडियो या अपनी रिकॉर्डिंग चुनें। चुनी हुई आवाज़ एक लगातार ऑडियो ट्रैक के रूप में वीडियो में जुड़ेगी; यह अभी सीन के हिसाब से अपने-आप sync नहीं होती। अगर ऑडियो नहीं चल पाती, तो वीडियो को चुपचाप export करने के बजाय error दिखेगा।</p>
 <label for="musicFile">बैकग्राउंड म्यूजिक (वैकल्पिक)</label><input id="musicFile" type="file" accept="audio/*" style="width:100%;color:var(--muted);font-size:13px">
 <div class="btns"><button class="primary" id="makeVideo" disabled>वीडियो बनाएँ (WebM)</button></div>
 <p id="videoStatus" class="tiny" role="status">पहले वीडियो प्लान बनाएँ। फिर यहाँ से वीडियो तैयार करें।</p>
@@ -294,8 +296,8 @@ async function exportStoryboardVideo(){
   const chosenMinutes=Number($("duration").value)||1;
   const total=chosenMinutes*60*1000,per=total/videoScenes.length;
   button.disabled=true;status.textContent="वीडियो रिकॉर्ड हो रहा है… इस टैब को खुला रखें।";
-  if(audioElement)await audioElement.play().catch(()=>{});
-  if(voiceElement)await voiceElement.play().catch(()=>{});
+  if(audioElement){try{await audioElement.play()}catch(e){throw new Error("बैकग्राउंड म्यूजिक नहीं चल पाया। दूसरी ऑडियो फाइल चुनें या म्यूजिक हटाकर फिर कोशिश करें।")}}
+  if(voiceElement){try{await voiceElement.play()}catch(e){throw new Error("आपकी आवाज़ वाली ऑडियो नहीं चल पाई। फाइल को दोबारा चुनें और फिर कोशिश करें।")}}
   recorder.start(200);const start=performance.now();
   await new Promise(resolve=>{function paint(now){
    const elapsed=now-start,index=Math.min(videoScenes.length-1,Math.floor(elapsed/per)),s=videoScenes[index];
