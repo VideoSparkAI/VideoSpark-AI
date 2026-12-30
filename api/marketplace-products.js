@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
   try {
     const endpoint = url.replace(/\/$/, "") + "/rest/v1/marketplace_submissions?select=id,product_title,category,description,product_url,price_paise,requested_affiliate_commission_bps,created_at&status=eq.approved&order=created_at.desc&limit=100";
     const r = await fetch(endpoint, { headers: { apikey: key, Authorization: "Bearer " + key } });
-    if (!r.ok) throw new Error("Database read failed: " + r.status);
+    if (!r.ok) { const detail = await r.text(); console.error("Marketplace catalog upstream error:", r.status, detail.slice(0, 500)); throw new Error("Database read failed: " + r.status); }
     return res.status(200).json({ products: await r.json() });
   } catch (error) {
     console.error("Marketplace catalog error:", error);
