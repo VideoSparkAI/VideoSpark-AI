@@ -503,6 +503,75 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
   <p id="supportStatus" class="tiny" role="status">कॉपी किए गए संदेश में कोई पासवर्ड या निजी जानकारी शामिल न करें।</p>
 </section>
 
+
+<section class="card" id="marketplace-seller" style="margin-top:18px;border-color:#5de1e6">
+  <h2 style="margin:0 0 8px;font-size:21px">🛍️ अपना Product Marketplace में बेचें</h2>
+  <p style="color:var(--muted);line-height:1.65">Seller अपना product और Affiliate commission खुद प्रस्तावित कर सकता है। VideoSpark AI का platform fee हर सफल, सत्यापित बिक्री पर 10% रहेगा।</p>
+  <div style="padding:14px;border:1px solid #3b5275;border-radius:12px;background:#101b32">
+    <b>Commission का उदाहरण</b>
+    <p style="color:var(--muted);line-height:1.7;margin:8px 0 0">₹1,000 की बिक्री पर Affiliate 20% चुने तो Affiliate ₹200, VideoSpark AI ₹100 और Seller का हिस्सा ₹700 होगा। Payment gateway शुल्क और लागू कर अलग हो सकते हैं। Affiliate commission 90% से अधिक नहीं हो सकता।</p>
+  </div>
+  <form id="marketplaceSubmissionForm" style="margin-top:14px">
+    <label for="marketSellerName">Seller का नाम</label><input id="marketSellerName" name="seller_name" required maxlength="100" autocomplete="name" placeholder="पूरा नाम" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="marketSellerEmail">ईमेल</label><input id="marketSellerEmail" name="seller_email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="marketProductTitle">Product / Service का नाम</label><input id="marketProductTitle" name="product_title" required maxlength="120" placeholder="क्या बेचना चाहते हैं?" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="marketCategory">Category</label><input id="marketCategory" name="category" required maxlength="60" placeholder="जैसे Digital, Education, Fashion, Service" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="marketDescription">Product का विवरण</label><textarea id="marketDescription" name="description" required minlength="20" maxlength="3000" placeholder="Product या service की पूरी जानकारी लिखें।" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit;min-height:100px"></textarea>
+    <label for="marketPrice">बिक्री की कीमत (₹)</label><input id="marketPrice" name="price_inr" type="number" required min="1" max="10000000" step="0.01" placeholder="1000" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="marketCommission">Affiliate commission (%) — आप तय करें</label><input id="marketCommission" name="affiliate_commission_percent" type="number" required min="0" max="90" step="0.5" value="20" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <label for="marketProductUrl">Product URL (वैकल्पिक)</label><input id="marketProductUrl" name="product_url" type="url" maxlength="1000" placeholder="https://..." style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+    <div style="position:absolute;left:-10000px" aria-hidden="true"><label for="marketWebsite">Website</label><input id="marketWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="btns"><button class="primary" id="marketplaceSubmit" type="submit">Product आवेदन भेजें</button></div>
+    <p id="marketplaceStatus" class="tiny" role="status" aria-live="polite">आवेदन की जाँच होगी। मंज़ूरी से पहले Product सार्वजनिक नहीं होगा और कोई भुगतान नहीं लिया जाएगा।</p>
+  </form>
+</section>
+<script>
+(function () {
+  const form = document.getElementById("marketplaceSubmissionForm");
+  if (!form) return;
+  const commission = document.getElementById("marketCommission");
+  const price = document.getElementById("marketPrice");
+  const status = document.getElementById("marketplaceStatus");
+  function showSplit() {
+    const p = Number(price.value);
+    const c = Number(commission.value);
+    if (p > 0 && c >= 0 && c <= 90) {
+      const affiliate = p * c / 100;
+      const platform = p * 0.10;
+      const seller = p - affiliate - platform;
+      status.textContent = "अनुमानित बँटवारा: Affiliate ₹" + affiliate.toFixed(2) + " · VideoSpark AI ₹" + platform.toFixed(2) + " · Seller ₹" + seller.toFixed(2) + ". Gateway शुल्क/कर अलग हो सकते हैं।";
+    }
+  }
+  commission.addEventListener("input", showSplit);
+  price.addEventListener("input", showSplit);
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const button = document.getElementById("marketplaceSubmit");
+    button.disabled = true;
+    button.textContent = "भेजा जा रहा है...";
+    status.textContent = "Product आवेदन भेजा जा रहा है।";
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch("/api/marketplace-submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "आवेदन नहीं भेजा जा सका।");
+      status.textContent = result.message || "आवेदन प्राप्त हुआ।";
+      form.reset();
+      commission.value = "20";
+    } catch (error) {
+      status.textContent = error.message || "अभी समस्या हुई। कृपया बाद में कोशिश करें।";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Product आवेदन भेजें";
+    }
+  });
+})();
+</script>
+
 <footer style="text-align:center;padding:24px 16px 34px;color:#aab6d1;font-size:13px;border-top:1px solid #ffffff18">
   <p>© 2026 VideoSpark AI. सभी अधिकार सुरक्षित।</p>
   <p><a href="#help-support" style="color:#9bceff;margin:0 10px">Help &amp; Support</a><a href="/privacy.html" style="color:#9bceff;margin:0 10px">Privacy Policy</a><a href="/terms.html" style="color:#9bceff;margin:0 10px">Terms &amp; Conditions</a></p>
