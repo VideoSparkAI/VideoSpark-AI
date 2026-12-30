@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
   if (sellerName.length < 2 || sellerName.length > 100) {
     return res.status(400).json({ error: "कृपया सही seller नाम भरें।" });
   }
-  if (sellerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(sellerEmail)) {
+  if (sellerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sellerEmail)) {
     return res.status(400).json({ error: "कृपया सही ईमेल पता भरें।" });
   }
   if (title.length < 3 || title.length > 120 || category.length < 2 || category.length > 60) {
