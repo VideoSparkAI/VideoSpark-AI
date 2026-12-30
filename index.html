@@ -125,6 +125,14 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 <div id="result" class="empty"><b>🎞️ अभी कोई प्लान नहीं है</b>अपनी कहानी लिखकर “वीडियो प्लान बनाएँ” दबाएँ।</div>
 <div class="btns"><button class="secondary" id="copy" disabled>कॉपी करें</button><button class="secondary" id="download" disabled>⬇ डाउनलोड TXT</button></div>
 <div class="notice">ध्यान दें: यह फ्री फ्रंट-एंड डेमो है। इसमें कोई paid API या hidden API key शामिल नहीं है।</div>
+<div style="margin-top:16px;padding:14px;border:1px solid #3b5275;border-radius:12px;background:#101b32">
+<h3 style="margin:0 0 8px">🎥 अपना वीडियो तैयार करें</h3>
+<p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 10px">स्टोरीबोर्ड से चलने वाला वीडियो बनाएँ। सीन और हिंदी वॉइसओवर टेक्स्ट वीडियो में दिखेंगे। चाहें तो अपना बैकग्राउंड म्यूजिक जोड़ें।</p>
+<label for="musicFile">बैकग्राउंड म्यूजिक (वैकल्पिक)</label><input id="musicFile" type="file" accept="audio/*" style="width:100%;color:var(--muted);font-size:13px">
+<div class="btns"><button class="primary" id="makeVideo" disabled>वीडियो बनाएँ (WebM)</button></div>
+<p id="videoStatus" class="tiny" role="status">पहले वीडियो प्लान बनाएँ। फिर यहाँ से वीडियो तैयार करें।</p>
+<p class="tiny">नोट: यह शुरुआती ब्राउज़र-आधारित वीडियो एक्सपोर्ट है। फाइल WebM होगी, MP4 नहीं। हिंदी वॉइसओवर का टेक्स्ट स्क्रीन पर दिखेगा; रिकॉर्डेड AI आवाज़ अभी शामिल नहीं है।</p>
+</div>
 </section>
 </div>
 
@@ -139,7 +147,7 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 
 </main>
 <script>
-const $=id=>document.getElementById(id);let planText="";
+const $=id=>document.getElementById(id);let planText="";let videoScenes=[];
 function makePlan(){
  const prompt=$("prompt").value.trim(),duration=Number($("duration").value),style=$("style").value,format=$("format").value,language=$("language").value;
  if(!prompt){$("prompt").focus();alert("पहले अपनी कहानी या वीडियो का विषय लिखें।");return}
@@ -207,6 +215,7 @@ function makePlan(){
  const lines=["VideoSpark AI — Video Production Plan","====================================","विषय: "+prompt,"अवधि: "+duration+" मिनट","स्टाइल: "+style,"फॉर्मेट: "+format,"वॉइसओवर: "+language,"","सीन-बाय-सीन स्टोरीबोर्ड",""];
  scenes.forEach(scene=>lines.push(scene.heading,"दृश्य: "+scene.description,"विजुअल प्रॉम्प्ट: "+scene.visual,scene.voice,"ऑडियो: "+scene.audio,""));
  lines.push("मुख्य किरदार का तय रूप (Character Design)",characterDesign,"","किरदार की एकरूपता (Character Consistency)","- ऊपर दिए गए इसी character design को सभी सीन में reference image/character reference के रूप में इस्तेमाल करें।","- चेहरे, उम्र, हेयरस्टाइल, कपड़े, शरीर का अनुपात और रंग बिल्कुल समान रखें।","- हर सीन में वही animation style, color palette और visual design बनाए रखें।","","एडिटिंग चेकलिस्ट","- सभी सीन का रंग और किरदार एक जैसे रखें।","- वॉइसओवर को विजुअल के साथ सिंक करें।","- लाइसेंस प्राप्त या स्वयं बनाया संगीत इस्तेमाल करें।","- Export format: "+format);
+ videoScenes=scenes;
  planText=lines.join("\n");
  const result=$("result");result.replaceChildren();result.className="";
  const summary=document.createElement("div");
@@ -219,9 +228,55 @@ function makePlan(){
   p.textContent="दृश्य: "+scene.description+"\nविजुअल प्रॉम्प्ट: "+scene.visual+"\n"+scene.voice+"\nऑडियो: "+scene.audio;
   div.append(top,p);result.append(div);
  });
- $("copy").disabled=false;$("download").disabled=false;
+ $("copy").disabled=false;$("download").disabled=false;$("makeVideo").disabled=false;$("videoStatus").textContent="प्लान तैयार है। अब वीडियो बनाएँ दबाएँ।";
  result.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+async function exportStoryboardVideo(){
+ if(!videoScenes.length){alert("पहले वीडियो प्लान बनाएँ।");return}
+ const status=$("videoStatus"),button=$("makeVideo");
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="इस ब्राउज़र में वीडियो रिकॉर्डिंग सपोर्ट नहीं है। Chrome का नया संस्करण इस्तेमाल करें।";return}
+ const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext("2d");const stream=canvas.captureStream(24);
+ const musicFile=$("musicFile").files[0];let audioContext=null,audioElement=null;
+ try{
+  if(musicFile){
+   audioContext=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
+   audioElement=new Audio();audioElement.src=URL.createObjectURL(musicFile);audioElement.loop=true;
+   const source=audioContext.createMediaElementSource(audioElement),gain=audioContext.createGain(),dest=audioContext.createMediaStreamDestination();
+   gain.gain.value=.22;source.connect(gain);gain.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  }
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));
+  if(!mime){status.textContent="इस ब्राउज़र में WebM रिकॉर्डिंग उपलब्ध नहीं है।";return}
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2200000}),chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("रिकॉर्डिंग में समस्या हुई"))});
+  const wrap=(txt,max)=>{const words=String(txt).split(/\s+/),out=[];let line="";for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>max&&line){out.push(line);line=w}else line=test}if(line)out.push(line);return out};
+  const draw=(txt,x,y,max,lineH,limit)=>wrap(txt,max).slice(0,limit).forEach((line,i)=>ctx.fillText(line,x,y+i*lineH));
+  const total=videoScenes.length*5000,per=total/videoScenes.length;
+  button.disabled=true;status.textContent="वीडियो रिकॉर्ड हो रहा है… इस टैब को खुला रखें।";
+  if(audioElement)await audioElement.play().catch(()=>{});
+  recorder.start(200);const start=performance.now();
+  await new Promise(resolve=>{function paint(now){
+   const elapsed=now-start,index=Math.min(videoScenes.length-1,Math.floor(elapsed/per)),s=videoScenes[index];
+   const bg=ctx.createLinearGradient(0,0,1280,720);bg.addColorStop(0,"#101936");bg.addColorStop(1,"#35265c");ctx.fillStyle=bg;ctx.fillRect(0,0,1280,720);
+   ctx.fillStyle="#5de1e6";ctx.font="bold 26px sans-serif";ctx.fillText("VideoSpark AI",72,65);
+   ctx.fillStyle="#fff";ctx.font="bold 40px sans-serif";draw(s.heading,72,145,1120,50,2);
+   ctx.fillStyle="#dce5ff";ctx.font="28px sans-serif";draw(s.description,72,245,1120,42,5);
+   ctx.fillStyle="#9bdbff";ctx.font="bold 25px sans-serif";ctx.fillText("हिंदी वॉइसओवर / Narration",72,475);
+   ctx.fillStyle="#fff";ctx.font="27px sans-serif";draw(s.voice,72,525,1120,40,3);
+   ctx.fillStyle="#ffffff30";ctx.fillRect(72,665,1136,9);ctx.fillStyle="#5de1e6";ctx.fillRect(72,665,1136*Math.min(1,elapsed/total),9);
+   ctx.fillStyle="#aab6d1";ctx.font="18px sans-serif";ctx.fillText("सीन "+(index+1)+" / "+videoScenes.length,72,630);
+   if(elapsed>=total)resolve();else requestAnimationFrame(paint);
+  }requestAnimationFrame(paint)});
+  recorder.stop();await stopped;
+  const url=URL.createObjectURL(new Blob(chunks,{type:"video/webm"})),a=document.createElement("a");
+  a.href=url;a.download="VideoSpark-AI-Storyboard-Video.webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent="वीडियो तैयार है। WebM फाइल डाउनलोड हो गई।";
+ }catch(e){status.textContent="वीडियो नहीं बन पाया: "+(e.message||"अज्ञात समस्या")}
+ finally{button.disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioElement){audioElement.pause();URL.revokeObjectURL(audioElement.src)}if(audioContext)await audioContext.close().catch(()=>{})}
+}
+$("makeVideo").addEventListener("click",exportStoryboardVideo);
 $("generate").addEventListener("click",makePlan);
 $("sample").addEventListener("click",()=>{$("prompt").value="एक छोटे गाँव की लड़की विज्ञान की मदद से अपने गाँव में पानी की समस्या हल करती है।";$("duration").value="3";$("style").value="3D Cartoon Animation";});
 $("copy").addEventListener("click",async()=>{if(!planText)return;try{await navigator.clipboard.writeText(planText);$("copy").textContent="कॉपी हो गया ✓";setTimeout(()=>$("copy").textContent="कॉपी करें",1800)}catch(e){alert("कॉपी नहीं हो पाया। डाउनलोड बटन इस्तेमाल करें।")}});
