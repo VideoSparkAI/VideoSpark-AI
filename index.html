@@ -145,6 +145,7 @@ function makePlan(){
  if(!prompt){$("prompt").focus();alert("पहले अपनी कहानी या वीडियो का विषय लिखें।");return}
  const count=Math.max(2,duration*2),totalSeconds=duration*60;
  const title=prompt.replace(/[.!?।]+$/,"").trim();
+ const characterDesign="मुख्य किरदार: 12 साल की भारतीय गाँव की लड़की; गेहुँआ त्वचा, अंडाकार चेहरा, बड़ी भूरी आँखें, काले बालों की दो चोटियाँ जिनमें लाल रिबन हों; फ़िरोज़ी (teal) कुर्ती, सरसों-पीली सलवार, लाल दुपट्टा और नीली सैंडल। हर सीन में यही बिल्कुल समान चेहरा, उम्र, हेयरस्टाइल और कपड़े रखें।";
  const descriptions=[
   "गाँव, आसपास का वातावरण और मुख्य किरदार का परिचय दें।",
   "पानी की समस्या और उससे गाँव के लोगों को होने वाली परेशानी दिखाएँ।",
@@ -176,14 +177,14 @@ function makePlan(){
   scenes.push({
    heading:"सीन "+(i+1)+" ("+start+"–"+finish+" सेकंड)",
    description:descriptions[beat]+" विषय: "+title,
-   visual:style+", "+visuals[beat]+", CHARACTER CONSISTENCY: हर सीन में मुख्य लड़की का चेहरा, उम्र, हेयरस्टाइल, कपड़े, शरीर का अनुपात और रंग एक जैसे रखें; पिछले सीन के उसी किरदार का उपयोग करें; कोई नया रूप या पोशाक न बनाएँ। विषय: "+title+", format "+format,
+   visual:style+", "+visuals[beat]+", "+characterDesign+" CHARACTER CONSISTENCY: हर सीन में इसी एक किरदार का चेहरा, उम्र, हेयरस्टाइल, कपड़े, शरीर का अनुपात और रंग बिल्कुल समान रखें; कोई नया रूप या पोशाक न बनाएँ। विषय: "+title+", format "+format,
    voice:"वॉइसओवर ("+language+"): "+narration[beat],
    audio:"स्पष्ट narration, हल्का background music और जरूरत के अनुसार sound effects."
   });
  }
  const lines=["VideoSpark AI — Video Production Plan","====================================","विषय: "+prompt,"अवधि: "+duration+" मिनट","स्टाइल: "+style,"फॉर्मेट: "+format,"वॉइसओवर: "+language,"","सीन-बाय-सीन स्टोरीबोर्ड",""];
  scenes.forEach(scene=>lines.push(scene.heading,"दृश्य: "+scene.description,"विजुअल प्रॉम्प्ट: "+scene.visual,scene.voice,"ऑडियो: "+scene.audio,""));
- lines.push("किरदार की एकरूपता (Character Consistency)","- मुख्य लड़की के चेहरे, उम्र, हेयरस्टाइल, कपड़े और रंग हर सीन में एक जैसे रखें।","- पहले सीन में तय किए गए किरदार के डिजाइन को सभी अगले सीन में reference image/character reference के रूप में इस्तेमाल करें।","- हर सीन में वही animation style, color palette और visual design बनाए रखें।","","एडिटिंग चेकलिस्ट","- सभी सीन का रंग और किरदार एक जैसे रखें।","- वॉइसओवर को विजुअल के साथ सिंक करें।","- लाइसेंस प्राप्त या स्वयं बनाया संगीत इस्तेमाल करें।","- Export format: "+format);
+ lines.push("मुख्य किरदार का तय रूप (Character Design)",characterDesign,"","किरदार की एकरूपता (Character Consistency)","- ऊपर दिए गए इसी character design को सभी सीन में reference image/character reference के रूप में इस्तेमाल करें।","- चेहरे, उम्र, हेयरस्टाइल, कपड़े, शरीर का अनुपात और रंग बिल्कुल समान रखें।","- हर सीन में वही animation style, color palette और visual design बनाए रखें।","","एडिटिंग चेकलिस्ट","- सभी सीन का रंग और किरदार एक जैसे रखें।","- वॉइसओवर को विजुअल के साथ सिंक करें।","- लाइसेंस प्राप्त या स्वयं बनाया संगीत इस्तेमाल करें।","- Export format: "+format);
  planText=lines.join("\n");
  const result=$("result");result.replaceChildren();result.className="";
  const summary=document.createElement("div");
