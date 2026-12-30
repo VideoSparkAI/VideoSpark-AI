@@ -611,6 +611,27 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
   <p class="tiny">यहाँ केवल जाँच और मंज़ूरी के बाद के products दिखेंगे। अभी इस catalog में checkout या payment नहीं है।</p>
   <div id="marketplaceProducts" class="empty" role="status">मंज़ूर products लोड हो रहे हैं…</div>
 </section>
+<script>
+(function(){
+  const catalog=document.getElementById("marketplaceProducts");
+  if(!catalog)return;
+  const rupees=n=>"₹"+(Number(n||0)/100).toFixed(2);
+  fetch("/api/marketplace-products").then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+    catalog.replaceChildren();
+    if(!data.products||!data.products.length){catalog.textContent="अभी कोई approved product उपलब्ध नहीं है।";return;}
+    data.products.forEach(product=>{
+      const card=document.createElement("article");card.className="scene";
+      const title=document.createElement("b");title.textContent=product.product_title;
+      const category=document.createElement("p");category.className="tiny";category.textContent=product.category+" · "+rupees(product.price_paise);
+      const desc=document.createElement("p");desc.textContent=product.description;
+      card.append(title,category,desc);
+      if(product.product_url){const link=document.createElement("a");link.href=product.product_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Seller की Product जानकारी देखें";card.append(link);}
+      catalog.append(card);
+    });
+  }).catch(()=>{catalog.textContent="Marketplace catalog अभी उपलब्ध नहीं है।";});
+})();
+</script>
+
 <footer style="text-align:center;padding:24px 16px 34px;color:#aab6d1;font-size:13px;border-top:1px solid #ffffff18">
   <p>© 2026 VideoSpark AI. सभी अधिकार सुरक्षित।</p>
   <p><a href="#help-support" style="color:#9bceff;margin:0 10px">Help &amp; Support</a><a href="/privacy.html" style="color:#9bceff;margin:0 10px">Privacy Policy</a><a href="/terms.html" style="color:#9bceff;margin:0 10px">Terms &amp; Conditions</a></p>
