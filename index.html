@@ -572,6 +572,76 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
 })();
 </script>
 
+
+<section class="card" id="marketplace-catalog" style="margin-top:18px">
+  <h2 style="margin:0 0 8px;font-size:21px">🛒 Approved Marketplace Products</h2>
+  <p class="tiny">यहाँ केवल जाँच और मंज़ूरी के बाद के products दिखेंगे। अभी इस catalog में checkout या payment नहीं है।</p>
+  <div id="marketplaceProducts" class="empty" role="status">मंज़ूर products लोड हो रहे हैं…</div>
+</section>
+<section class="card" id="marketplace-admin" style="margin-top:18px;border-color:#d5a84b">
+  <h2 style="margin:0 0 8px;font-size:21px">🔐 Marketplace Admin Review</h2>
+  <p class="tiny">यह निजी समीक्षा पैनल है। Admin token केवल इस पेज के इस session में इस्तेमाल होगा; इसे किसी के साथ साझा न करें।</p>
+  <label for="marketAdminToken">Admin token</label>
+  <input id="marketAdminToken" type="password" autocomplete="off" placeholder="MARKETPLACE_ADMIN_TOKEN" style="width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit">
+  <div class="btns"><button class="secondary" id="marketAdminLoad" type="button">Pending applications देखें</button></div>
+  <p id="marketAdminStatus" class="tiny" role="status" aria-live="polite">Admin token Vercel Environment Variables में सेट होने के बाद ही यह पैनल काम करेगा।</p>
+  <div id="marketAdminList"></div>
+</section>
+<script>
+(function(){
+  const catalog=document.getElementById("marketplaceProducts");
+  const rupees=n=>"₹"+(Number(n||0)/100).toFixed(2);
+  fetch("/api/marketplace-products").then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+    catalog.replaceChildren();
+    if(!data.products||!data.products.length){catalog.textContent="अभी कोई approved product उपलब्ध नहीं है।";return;}
+    data.products.forEach(product=>{
+      const card=document.createElement("article");card.className="scene";
+      const title=document.createElement("b");title.textContent=product.product_title;
+      const category=document.createElement("p");category.className="tiny";category.textContent=product.category+" · "+rupees(product.price_paise);
+      const desc=document.createElement("p");desc.textContent=product.description;
+      card.append(title,category,desc);
+      if(product.product_url){const link=document.createElement("a");link.href=product.product_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Seller की Product जानकारी देखें";card.append(link);}
+      catalog.append(card);
+    });
+  }).catch(()=>{catalog.textContent="Marketplace catalog अभी उपलब्ध नहीं है।";});
+  const token=document.getElementById("marketAdminToken"),load=document.getElementById("marketAdminLoad");
+  const status=document.getElementById("marketAdminStatus"),list=document.getElementById("marketAdminList");
+  async function request(path,options={}){
+    const response=await fetch(path,{...options,headers:{Authorization:"Bearer "+token.value,"Content-Type":"application/json",...(options.headers||{})}});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"Request failed");return data;
+  }
+  function render(items){
+    list.replaceChildren();
+    if(!items.length){list.textContent="कोई application नहीं है।";return;}
+    items.forEach(item=>{
+      const card=document.createElement("article");card.className="scene";
+      const heading=document.createElement("b");heading.textContent=item.product_title+" · "+item.status.toUpperCase();
+      const info=document.createElement("p");info.className="tiny";info.textContent=item.seller_name+" ("+item.seller_email+") · "+item.category+" · "+rupees(item.price_paise);
+      const split=document.createElement("p");split.className="tiny";split.textContent="Affiliate "+(item.requested_affiliate_commission_bps/100)+"% · Platform 10% · Seller "+(item.seller_share_bps/100)+"%";
+      const desc=document.createElement("p");desc.textContent=item.description;
+      card.append(heading,info,split,desc);
+      ["approved","rejected","paused","pending"].forEach(next=>{
+        const button=document.createElement("button");button.type="button";button.className="secondary";button.style.margin="5px";button.textContent=next==="approved"?"मंज़ूर करें":next==="rejected"?"अस्वीकार करें":next==="paused"?"रोकें":"Pending करें";
+        button.addEventListener("click",async()=>{
+          button.disabled=true;status.textContent="स्थिति अपडेट हो रही है…";
+          try{await request("/api/marketplace-admin",{method:"PATCH",body:JSON.stringify({id:item.id,status:next})});status.textContent="Application status अपडेट हो गया।";await refresh();}
+          catch(e){status.textContent=e.message;button.disabled=false;}
+        });card.append(button);
+      });
+      list.append(card);
+    });
+  }
+  async function refresh(){const data=await request("/api/marketplace-admin");render(data.submissions||[]);}
+  load.addEventListener("click",async()=>{
+    if(!token.value){status.textContent="Admin token भरें।";return;}
+    load.disabled=true;status.textContent="Applications लोड हो रही हैं…";
+    try{await refresh();status.textContent="Applications लोड हो गईं।";}
+    catch(e){status.textContent=e.message;list.replaceChildren();}
+    finally{load.disabled=false;}
+  });
+})();
+</script>
+
 <footer style="text-align:center;padding:24px 16px 34px;color:#aab6d1;font-size:13px;border-top:1px solid #ffffff18">
   <p>© 2026 VideoSpark AI. सभी अधिकार सुरक्षित।</p>
   <p><a href="#help-support" style="color:#9bceff;margin:0 10px">Help &amp; Support</a><a href="/privacy.html" style="color:#9bceff;margin:0 10px">Privacy Policy</a><a href="/terms.html" style="color:#9bceff;margin:0 10px">Terms &amp; Conditions</a></p>
