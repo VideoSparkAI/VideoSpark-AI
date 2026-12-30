@@ -4,7 +4,7 @@
 <meta name="google-site-verification" content="ipgbMxpCyKYKApRcWPtyLLdB9XW0w33sX0IAdNQ-sXY" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d1d">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -88,6 +88,30 @@ header p{margin:8px 0 0;color:var(--muted)}main{width:min(920px,100%);margin:24p
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(145deg,#17213c,#11182d);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px #0002}.card h3{margin:0 0 15px;font-size:18px}
 label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6fa}textarea,select{width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit;font-size:15px;outline:none}textarea{min-height:130px;resize:vertical}textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b7bff22}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:750;cursor:pointer}.primary{background:linear-gradient(110deg,#8765f5,#5d9df8);color:white;flex:1}.secondary{background:#273451;color:#edf2ff;border:1px solid #3b4b70}.tiny{font-size:12px;color:var(--muted);line-height:1.55;margin:12px 0 0}.output{grid-column:1/-1}.empty{padding:28px 12px;text-align:center;color:var(--muted);border:1px dashed #3a496d;border-radius:13px}.empty b{display:block;color:#e6eaff;margin-bottom:5px}.scene{padding:14px;margin:11px 0;background:#0d162d;border:1px solid #293858;border-radius:12px}.scene-top{display:flex;justify-content:space-between;gap:12px;color:var(--cyan);font-weight:750;font-size:13px}.scene p{margin:8px 0 0;line-height:1.55;color:#e2e8f8;font-size:14px}.tag{font-size:11px;color:#c9baff;background:#382b62;padding:4px 8px;border-radius:20px}.notice{margin-top:14px;padding:11px 13px;border-radius:10px;background:#2c2415;color:#f4d79b;font-size:12px;line-height:1.5}.hidden{display:none}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.output{grid-column:auto}.row{grid-template-columns:1fr 1fr}.card{padding:16px}}
+
+/* Light theme */
+:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--panel2:#f5f7fb;--line:#dce2ec;--text:#172033;--muted:#5b6475;--purple:#7653db;--cyan:#078b9b}
+body{background:#fff!important;color:#172033!important}
+header{background:#fff!important;border-bottom:1px solid #e5e9f0!important}
+header p,.intro p,.tiny{color:#5b6475!important}
+.card{background:#fff!important;border-color:#dce2ec!important;box-shadow:0 8px 26px #1720330d!important}
+label{color:#263247!important}
+textarea,select,input,form input,form textarea{background:#fff!important;color:#172033!important;border-color:#cbd3df!important}
+textarea::placeholder,input::placeholder{color:#8993a3!important}
+.secondary{background:#eef1f6!important;color:#263247!important;border:1px solid #d2d9e4!important}
+.empty{color:#5b6475!important;border-color:#cbd3df!important}
+.empty b{color:#172033!important}
+.scene{background:#f7f9fc!important;border-color:#dce2ec!important}
+.scene p{color:#364256!important}
+.scene-top{color:#087d8b!important}
+.tag{background:#eee9ff!important;color:#6345b5!important}
+.notice{background:#fff6df!important;color:#76551a!important}
+[style*="background:#101b32"],[style*="background: #101b32"],[style*="background:#0c1429"],[style*="background: #0c1429"],[style*="background:#0d162d"],[style*="background: #0d162d"]{background:#f5f7fb!important;color:#263247!important;border-color:#dce2ec!important}
+[style*="color:var(--muted)"]{color:#5b6475!important}
+[style*="color:#e0e6fa"],[style*="color:#edf2ff"],[style*="color:#e2e8f8"]{color:#263247!important}
+a{color:#5140a5}
+input:focus,textarea:focus,select:focus{border-color:#8064df!important;box-shadow:0 0 0 3px #8064df20!important}
+
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
