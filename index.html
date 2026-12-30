@@ -143,36 +143,61 @@ const $=id=>document.getElementById(id);let planText="";
 function makePlan(){
  const prompt=$("prompt").value.trim(),duration=Number($("duration").value),style=$("style").value,format=$("format").value,language=$("language").value;
  if(!prompt){$("prompt").focus();alert("पहले अपनी कहानी या वीडियो का विषय लिखें।");return}
- const count=Math.max(2,duration*2),sentences=prompt.split(/[.!?।]+/).map(x=>x.trim()).filter(Boolean);
- const title=sentences[0]?.slice(0,75)||"आपकी नई कहानी";
- const lines=["VideoSpark AI — Video Production Plan","====================================","विषय: "+prompt,"अवधि: "+duration+" मिनट","स्टाइल: "+style,"फॉर्मेट: "+format,"वॉइसओवर: "+language,"","सीन-बाय-सीन स्टोरीबोर्ड",""];
- const descriptions=["कहानी की दुनिया और मुख्य किरदार का परिचय दें।","मुख्य किरदार के सामने चुनौती या समस्या आती है।","किरदार कोशिश करता है और कहानी आगे बढ़ती है।","एक नया मोड़ कहानी में उत्सुकता पैदा करता है।","किरदार समाधान खोजता है और निर्णायक कदम उठाता है।","भावनात्मक और यादगार अंत के साथ कहानी पूरी करें।"];
- const visual=["Wide establishing shot, वातावरण और लोकेशन दिखाएँ","Medium shot, मुख्य किरदार की प्रतिक्रिया दिखाएँ","Dynamic tracking shot, गतिविधि और एक्शन दिखाएँ","Close-up और cinematic lighting से भाव दिखाएँ","मुख्य घटना को स्पष्ट और प्रभावशाली तरीके से दिखाएँ","Final wide shot और smooth fade-out"];
+ const count=Math.max(2,duration*2),totalSeconds=duration*60;
+ const title=prompt.replace(/[.!?।]+$/,"").trim();
+ const descriptions=[
+  "गाँव, आसपास का वातावरण और मुख्य किरदार का परिचय दें।",
+  "पानी की समस्या और उससे गाँव के लोगों को होने वाली परेशानी दिखाएँ।",
+  "मुख्य किरदार समस्या को समझने और उसका कारण खोजने की कोशिश करती है।",
+  "वह विज्ञान की मदद से एक समाधान का विचार तैयार करती है।",
+  "वह अपने विचार को प्रयोग करके जाँचती है और मुश्किलों से सीखती है।",
+  "समाधान को गाँव में लागू होते और लोगों के जीवन में बदलाव दिखाएँ।"
+ ];
+ const visuals=[
+  "Wide establishing shot, गाँव और लोकेशन का परिचय",
+  "Medium wide shot, पानी की कमी से प्रभावित रोजमर्रा की जिंदगी",
+  "Character-focused shot, निरीक्षण और सोच-विचार",
+  "Close-up, विज्ञान के विचार और योजना को दिखाएँ",
+  "Dynamic montage, प्रयोग और सुधार की प्रक्रिया",
+  "Hopeful final wide shot, गाँव में सकारात्मक बदलाव"
+ ];
+ const narration=[
+  "एक छोटे से गाँव में पानी की कमी लोगों के लिए बड़ी परेशानी बनी हुई थी।",
+  "इस समस्या का असर गाँव के हर दिन के जीवन पर पड़ रहा था।",
+  "गाँव की एक जिज्ञासु लड़की ने तय किया कि वह इस समस्या का कारण समझेगी।",
+  "उसने विज्ञान की मदद से एक आसान समाधान सोचने और उसे आज़माने की योजना बनाई।",
+  "कुछ कोशिशों और सीख के बाद उसका प्रयोग सफल होने लगा।",
+  "उसकी मेहनत से गाँव को पानी की समस्या से निपटने की नई उम्मीद मिली।"
+ ];
+ const scenes=[];
  for(let i=0;i<count;i++){
-  const start=Math.round(i*duration*60/count),end=Math.round((i+1)*duration*60/count);
-  const idea=sentences[i%Math.max(1,sentences.length)]||prompt;
-  const desc=descriptions[i%descriptions.length];
-  const visualText=visual[i%visual.length];
-  const voice="वॉइसओवर ("+language+"): "+(i===0?"आज की कहानी — "+title+". ": "अब कहानी में आगे बढ़ते हैं। ")+idea;
-  lines.push("सीन "+(i+1)+" ("+start+"–"+end+" सेकंड)");
-  lines.push("दृश्य: "+desc+" विषय से जोड़ें: "+idea);
-  lines.push("विजुअल प्रॉम्प्ट: "+style+", "+visualText+", विषय: "+idea+", format "+format);
-  lines.push(voice);
-  lines.push("ऑडियो: स्पष्ट narration, हल्का background music और जरूरत के अनुसार sound effects.");
-  lines.push("");
+  const beat=Math.min(5,Math.floor(i*6/count));
+  const start=Math.round(i*totalSeconds/count),finish=Math.round((i+1)*totalSeconds/count);
+  scenes.push({
+   heading:"सीन "+(i+1)+" ("+start+"–"+finish+" सेकंड)",
+   description:descriptions[beat]+" विषय: "+title,
+   visual:style+", "+visuals[beat]+", विषय: "+title+", format "+format,
+   voice:"वॉइसओवर ("+language+"): "+narration[beat],
+   audio:"स्पष्ट narration, हल्का background music और जरूरत के अनुसार sound effects."
+  });
  }
+ const lines=["VideoSpark AI — Video Production Plan","====================================","विषय: "+prompt,"अवधि: "+duration+" मिनट","स्टाइल: "+style,"फॉर्मेट: "+format,"वॉइसओवर: "+language,"","सीन-बाय-सीन स्टोरीबोर्ड",""];
+ scenes.forEach(scene=>lines.push(scene.heading,"दृश्य: "+scene.description,"विजुअल प्रॉम्प्ट: "+scene.visual,scene.voice,"ऑडियो: "+scene.audio,""));
  lines.push("एडिटिंग चेकलिस्ट","- सभी सीन का रंग और किरदार एक जैसे रखें।","- वॉइसओवर को विजुअल के साथ सिंक करें।","- लाइसेंस प्राप्त या स्वयं बनाया संगीत इस्तेमाल करें।","- Export format: "+format);
  planText=lines.join("\n");
- const result=$("result");result.className="";
- result.innerHTML="<div><span class='tag'>"+count+" सीन</span> <span class='tag'>"+duration+" मिनट</span></div>";
- for(let i=0;i<count;i++){
-  const chunk=lines.slice(9+i*6,15+i*6);
+ const result=$("result");result.replaceChildren();result.className="";
+ const summary=document.createElement("div");
+ summary.innerHTML="<span class='tag'>"+count+" सीन</span> <span class='tag'>"+duration+" मिनट</span>";
+ result.append(summary);
+ scenes.forEach((scene,i)=>{
   const div=document.createElement("div");div.className="scene";
-  const top=document.createElement("div");top.className="scene-top";top.textContent="सीन "+(i+1)+" · "+Math.round(i*duration*60/count)+"–"+Math.round((i+1)*duration*60/count)+" सेकंड";
-  const p=document.createElement("p");p.textContent=chunk.slice(1,5).join("\n");
+  const top=document.createElement("div");top.className="scene-top";top.textContent="सीन "+(i+1)+" · "+Math.round(i*totalSeconds/count)+"–"+Math.round((i+1)*totalSeconds/count)+" सेकंड";
+  const p=document.createElement("p");
+  p.textContent="दृश्य: "+scene.description+"\nविजुअल प्रॉम्प्ट: "+scene.visual+"\n"+scene.voice+"\nऑडियो: "+scene.audio;
   div.append(top,p);result.append(div);
- }
+ });
  $("copy").disabled=false;$("download").disabled=false;
+ result.scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("generate").addEventListener("click",makePlan);
 $("sample").addEventListener("click",()=>{$("prompt").value="एक छोटे गाँव की लड़की विज्ञान की मदद से अपने गाँव में पानी की समस्या हल करती है।";$("duration").value="3";$("style").value="3D Cartoon Animation";});
