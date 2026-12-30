@@ -1,95 +1,87 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VideoSpark AI</title>
+<meta name="theme-color" content="#090d1d">
+<title>VideoSpark AI — Smart Video Planner</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101426;color:white;font-family:Arial,sans-serif}
-header{padding:22px;background:#191f38;text-align:center}
-header h1{color:#a78bfa;margin:0}
-header p{color:#cbd5e1}
-main{max-width:650px;margin:25px auto;padding:18px}
-.card{background:#1c2540;padding:20px;border-radius:16px;margin-bottom:18px}
-label{display:block;margin:15px 0 8px}
-textarea,select{width:100%;padding:13px;border:1px solid #46516e;border-radius:9px;background:#10182d;color:white;font-size:16px}
-textarea{height:120px;resize:vertical}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#8055ed;color:white;font-size:17px;font-weight:bold;margin-top:15px}
-button:active{opacity:.8}
-#result{white-space:pre-wrap;line-height:1.7;color:#e2e8f0}
-.small{font-size:13px;color:#aab4ca}
+:root{color-scheme:dark;--bg:#090d1d;--panel:#131b32;--panel2:#1a2542;--line:#2b385b;--text:#f4f6ff;--muted:#aab6d1;--purple:#9b7bff;--cyan:#5de1e6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#20204b 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:28px 18px 20px;text-align:center;border-bottom:1px solid #ffffff12;background:#0d1328cc}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:850;font-size:clamp(25px,5vw,38px);letter-spacing:-1px}.logo span{background:linear-gradient(110deg,var(--purple),var(--cyan));background-clip:text;color:transparent}
+header p{margin:8px 0 0;color:var(--muted)}main{width:min(920px,100%);margin:24px auto;padding:0 16px 50px}.intro{margin:0 0 18px}.intro h2{font-size:22px;margin:0 0 6px}.intro p{color:var(--muted);margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(145deg,#17213c,#11182d);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px #0002}.card h3{margin:0 0 15px;font-size:18px}
+label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6fa}textarea,select{width:100%;border:1px solid #354466;border-radius:11px;background:#0c1429;color:var(--text);padding:12px 13px;font:inherit;font-size:15px;outline:none}textarea{min-height:130px;resize:vertical}textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b7bff22}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:750;cursor:pointer}.primary{background:linear-gradient(110deg,#8765f5,#5d9df8);color:white;flex:1}.secondary{background:#273451;color:#edf2ff;border:1px solid #3b4b70}.tiny{font-size:12px;color:var(--muted);line-height:1.55;margin:12px 0 0}.output{grid-column:1/-1}.empty{padding:28px 12px;text-align:center;color:var(--muted);border:1px dashed #3a496d;border-radius:13px}.empty b{display:block;color:#e6eaff;margin-bottom:5px}.scene{padding:14px;margin:11px 0;background:#0d162d;border:1px solid #293858;border-radius:12px}.scene-top{display:flex;justify-content:space-between;gap:12px;color:var(--cyan);font-weight:750;font-size:13px}.scene p{margin:8px 0 0;line-height:1.55;color:#e2e8f8;font-size:14px}.tag{font-size:11px;color:#c9baff;background:#382b62;padding:4px 8px;border-radius:20px}.notice{margin-top:14px;padding:11px 13px;border-radius:10px;background:#2c2415;color:#f4d79b;font-size:12px;line-height:1.5}.hidden{display:none}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.output{grid-column:auto}.row{grid-template-columns:1fr 1fr}.card{padding:16px}}
 </style>
 </head>
 <body>
-<header>
-<h1>🎬 VideoSpark AI</h1>
-<p>Create Videos with AI</p>
-</header>
+<header><div class="logo">🎬 <span>VideoSpark AI</span></div><p>अपनी कहानी से वीडियो का पूरा प्लान तैयार करें</p></header>
 <main>
-<div class="card">
-<h2>अपना वीडियो बनाएँ</h2>
-<label>वीडियो का विषय या कहानी लिखें</label>
-<textarea id="prompt" placeholder="जैसे: एक नन्ही चिड़िया और तूफान की कहानी..."></textarea>
-<label>वीडियो की अवधि</label>
-<select id="duration">
-<option value="1">1 मिनट</option>
-<option value="3">3 मिनट</option>
-<option value="5" selected>5 मिनट</option>
-</select>
-<label>वीडियो स्टाइल</label>
-<select id="style">
-<option>3D Cartoon Animation</option>
-<option>Realistic</option>
-<option>Educational Facts</option>
-<option>Story Animation</option>
-</select>
-<label>वीडियो का आकार</label>
-<select id="format">
-<option>16:9 YouTube</option>
-<option>9:16 Shorts / Reels</option>
-</select>
-<button onclick="generate()">✨ Generate Video Plan</button>
+<section class="intro"><h2>✨ आपका क्रिएटिव वीडियो स्टूडियो</h2><p>कहानी लिखें, वीडियो सेटिंग चुनें और सीन-बाय-सीन स्टोरीबोर्ड बनाएँ।</p></section>
+<div class="grid">
+<section class="card">
+<h3>वीडियो सेटअप</h3>
+<label for="prompt">वीडियो की कहानी या विषय</label>
+<textarea id="prompt" maxlength="1800" placeholder="उदाहरण: एक छोटे गाँव का बच्चा अंतरिक्ष यात्री बनने का सपना देखता है..."></textarea>
+<div class="row">
+<div><label for="duration">अवधि</label><select id="duration"><option value="1">1 मिनट</option><option value="3">3 मिनट</option><option value="5" selected>5 मिनट</option><option value="10">10 मिनट</option></select></div>
+<div><label for="format">फॉर्मेट</label><select id="format"><option value="16:9">16:9 YouTube</option><option value="9:16">9:16 Shorts / Reels</option><option value="1:1">1:1 Square</option></select></div>
 </div>
-<div class="card">
-<h3>आपका वीडियो प्लान</h3>
-<div id="result">आपकी कहानी का वीडियो प्लान यहाँ दिखाई देगा।</div>
-<button onclick="downloadPlan()">⬇️ Download Plan</button>
-<p class="small">यह शुरुआती डेमो है। अभी यह वीडियो प्लान बनाता है, असली AI वीडियो नहीं।</p>
+<label for="style">वीडियो स्टाइल</label><select id="style"><option>3D Cartoon Animation</option><option>Realistic Cinematic</option><option>Educational Facts</option><option>Story Animation</option><option> documentary</option><option>Anime</option></select>
+<label for="language">वॉइसओवर भाषा</label><select id="language"><option>हिंदी</option><option>English</option><option>Hinglish</option></select>
+<div class="btns"><button class="primary" id="generate">✨ वीडियो प्लान बनाएँ</button><button class="secondary" id="sample">उदाहरण</button></div>
+<p class="tiny">यह टूल आपके लिए स्टोरीबोर्ड और प्रोडक्शन प्लान बनाता है। असली वीडियो रेंडर करने के लिए अलग वीडियो जनरेशन सेवा/API चाहिए।</p>
+</section>
+<section class="card">
+<h3>आपका स्टोरीबोर्ड</h3>
+<div id="result" class="empty"><b>🎞️ अभी कोई प्लान नहीं है</b>अपनी कहानी लिखकर “वीडियो प्लान बनाएँ” दबाएँ।</div>
+<div class="btns"><button class="secondary" id="copy" disabled>कॉपी करें</button><button class="secondary" id="download" disabled>⬇ डाउनलोड TXT</button></div>
+<div class="notice">ध्यान दें: यह फ्री फ्रंट-एंड डेमो है। इसमें कोई paid API या hidden API key शामिल नहीं है।</div>
+</section>
 </div>
 </main>
 <script>
-let plan="";
-function generate(){
-let p=document.getElementById("prompt").value.trim();
-let d=document.getElementById("duration").value;
-let s=document.getElementById("style").value;
-let f=document.getElementById("format").value;
-if(!p){alert("पहले अपनी कहानी लिखें!");return}
-let scenes=Number(d)*2;
-plan="VideoSpark AI - Video Plan\n\n"+
-"कहानी: "+p+"\n"+
-"अवधि: "+d+" मिनट\n"+
-"स्टाइल: "+s+"\n"+
-"फॉर्मेट: "+f+"\n\n"+
-"सीन प्लान:\n";
-for(let i=1;i<=scenes;i++){
-plan+="सीन "+i+": "+p+
-" पर आधारित आकर्षक "+s+
-" विजुअल दिखाएँ। हिंदी वॉइसओवर और बैकग्राउंड म्यूजिक जोड़ें।\n\n";
+const $=id=>document.getElementById(id);let planText="";
+function makePlan(){
+ const prompt=$("prompt").value.trim(),duration=Number($("duration").value),style=$("style").value,format=$("format").value,language=$("language").value;
+ if(!prompt){$("prompt").focus();alert("पहले अपनी कहानी या वीडियो का विषय लिखें।");return}
+ const count=Math.max(2,duration*2),sentences=prompt.split(/[.!?।]+/).map(x=>x.trim()).filter(Boolean);
+ const title=sentences[0]?.slice(0,75)||"आपकी नई कहानी";
+ const lines=["VideoSpark AI — Video Production Plan","====================================","विषय: "+prompt,"अवधि: "+duration+" मिनट","स्टाइल: "+style,"फॉर्मेट: "+format,"वॉइसओवर: "+language,"","सीन-बाय-सीन स्टोरीबोर्ड",""];
+ const descriptions=["कहानी की दुनिया और मुख्य किरदार का परिचय दें।","मुख्य किरदार के सामने चुनौती या समस्या आती है।","किरदार कोशिश करता है और कहानी आगे बढ़ती है।","एक नया मोड़ कहानी में उत्सुकता पैदा करता है।","किरदार समाधान खोजता है और निर्णायक कदम उठाता है।","भावनात्मक और यादगार अंत के साथ कहानी पूरी करें।"];
+ const visual=["Wide establishing shot, वातावरण और लोकेशन दिखाएँ","Medium shot, मुख्य किरदार की प्रतिक्रिया दिखाएँ","Dynamic tracking shot, गतिविधि और एक्शन दिखाएँ","Close-up और cinematic lighting से भाव दिखाएँ","मुख्य घटना को स्पष्ट और प्रभावशाली तरीके से दिखाएँ","Final wide shot और smooth fade-out"];
+ for(let i=0;i<count;i++){
+  const start=Math.round(i*duration*60/count),end=Math.round((i+1)*duration*60/count);
+  const idea=sentences[i%Math.max(1,sentences.length)]||prompt;
+  const desc=descriptions[i%descriptions.length];
+  const visualText=visual[i%visual.length];
+  const voice="वॉइसओवर ("+language+"): "+(i===0?"आज की कहानी — "+title+". ": "अब कहानी में आगे बढ़ते हैं। ")+idea;
+  lines.push("सीन "+(i+1)+" ("+start+"–"+end+" सेकंड)");
+  lines.push("दृश्य: "+desc+" विषय से जोड़ें: "+idea);
+  lines.push("विजुअल प्रॉम्प्ट: "+style+", "+visualText+", विषय: "+idea+", format "+format);
+  lines.push(voice);
+  lines.push("ऑडियो: स्पष्ट narration, हल्का background music और जरूरत के अनुसार sound effects.");
+  lines.push("");
+ }
+ lines.push("एडिटिंग चेकलिस्ट","- सभी सीन का रंग और किरदार एक जैसे रखें।","- वॉइसओवर को विजुअल के साथ सिंक करें।","- लाइसेंस प्राप्त या स्वयं बनाया संगीत इस्तेमाल करें।","- Export format: "+format);
+ planText=lines.join("\n");
+ const result=$("result");result.className="";
+ result.innerHTML="<div><span class='tag'>"+count+" सीन</span> <span class='tag'>"+duration+" मिनट</span></div>";
+ for(let i=0;i<count;i++){
+  const chunk=lines.slice(9+i*6,15+i*6);
+  const div=document.createElement("div");div.className="scene";
+  const top=document.createElement("div");top.className="scene-top";top.textContent="सीन "+(i+1)+" · "+Math.round(i*duration*60/count)+"–"+Math.round((i+1)*duration*60/count)+" सेकंड";
+  const p=document.createElement("p");p.textContent=chunk.slice(1,5).join("\n");
+  div.append(top,p);result.append(div);
+ }
+ $("copy").disabled=false;$("download").disabled=false;
 }
-document.getElementById("result").textContent=plan;
-}
-function downloadPlan(){
-if(!plan){alert("पहले वीडियो प्लान बनाएँ!");return}
-let blob=new Blob([plan],{type:"text/plain;charset=utf-8"});
-let a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="VideoSpark-AI-Plan.txt";
-a.click();
-URL.revokeObjectURL(a.href);
-}
+$("generate").addEventListener("click",makePlan);
+$("sample").addEventListener("click",()=>{$("prompt").value="एक छोटे गाँव की लड़की विज्ञान की मदद से अपने गाँव में पानी की समस्या हल करती है।";$("duration").value="3";$("style").value="3D Cartoon Animation";});
+$("copy").addEventListener("click",async()=>{if(!planText)return;try{await navigator.clipboard.writeText(planText);$("copy").textContent="कॉपी हो गया ✓";setTimeout(()=>$("copy").textContent="कॉपी करें",1800)}catch(e){alert("कॉपी नहीं हो पाया। डाउनलोड बटन इस्तेमाल करें।")}});
+$("download").addEventListener("click",()=>{if(!planText)return;const blob=new Blob([planText],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="VideoSpark-AI-Video-Plan.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 </script>
 </body>
 </html>
