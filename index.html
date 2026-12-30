@@ -103,7 +103,7 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 <section class="card" style="margin:0 0 18px">
 <h2 style="margin:0 0 10px;font-size:21px">VideoSpark AI क्या है?</h2>
 <p style="color:var(--muted);line-height:1.7;margin:0">VideoSpark AI एक मुफ्त वीडियो प्लानर है। यह आपकी दी गई कहानी और चुनी गई सेटिंग के आधार पर तयशुदा टेम्पलेट से शुरुआती स्टोरीबोर्ड तैयार करता है; यह किसी AI वीडियो मॉडल को कॉल नहीं करता। आप अपनी कहानी या वीडियो का विषय लिखकर वीडियो की अवधि, स्क्रीन फॉर्मेट, विजुअल स्टाइल और वॉइसओवर भाषा चुन सकते हैं। यह टूल आपके विचार को सीन-बाय-सीन स्टोरीबोर्ड, विजुअल प्रॉम्प्ट और वॉइसओवर योजना में बदलने में मदद करता है।</p>
-<p style="color:var(--muted);line-height:1.7;margin:10px 0 0">यहाँ बनाया गया प्लान YouTube वीडियो, Shorts, Reels, कहानी, शिक्षा और सोशल मीडिया कंटेंट की तैयारी में उपयोग किया जा सकता है। ब्राउज़र एक्सपोर्ट अभी सरल 2D कार्टून-स्टाइल WebM वीडियो बनाता है; यह AI-generated फुटेज, रिकॉर्डेड आवाज़ या MP4 export नहीं है।</p>
+<p style="color:var(--muted);line-height:1.7;margin:10px 0 0">यहाँ बनाया गया प्लान YouTube वीडियो, Shorts, Reels, कहानी, शिक्षा और सोशल मीडिया कंटेंट की तैयारी में उपयोग किया जा सकता है। ब्राउज़र एक्सपोर्ट अभी सरल 2D कार्टून-स्टाइल WebM वीडियो बनाता है; इसमें अपनी रिकॉर्ड की हुई आवाज़ और तस्वीरें जोड़ी जा सकती हैं, लेकिन AI-generated फुटेज या MP4 export नहीं है।</p>
 </section>
 
 <div class="grid">
@@ -130,10 +130,12 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 10px">अपने चुने हुए 1, 3, 5 या 10 मिनट के पूरे समय का सरल 2D कार्टून-स्टाइल वीडियो बनाएँ। हर सीन के लिए अपनी तस्वीरें और बैकग्राउंड म्यूजिक जोड़ सकते हैं।</p>
 <label for="sceneImages">हर सीन की तस्वीरें (वैकल्पिक, क्रम से चुनें)</label><input id="sceneImages" type="file" accept="image/*" multiple style="width:100%;color:var(--muted);font-size:13px">
 <p class="tiny">पहली तस्वीर सीन 1, दूसरी तस्वीर सीन 2 के लिए होगी। जितनी तस्वीरें चुनेंगे, उतने शुरुआती सीन में वे दिखाई देंगी। तस्वीरें आपके डिवाइस पर ही प्रोसेस होंगी।</p>
+<label for="voiceFile">अपनी रिकॉर्ड की हुई हिंदी आवाज़ (वैकल्पिक)</label><input id="voiceFile" type="file" accept="audio/*" style="width:100%;color:var(--muted);font-size:13px">
+<p class="tiny">पहले मोबाइल में अपनी कहानी की आवाज़ रिकॉर्ड करें, फिर यहाँ ऑडियो फाइल चुनें। आवाज़ वीडियो में जोड़ी जाएगी।</p>
 <label for="musicFile">बैकग्राउंड म्यूजिक (वैकल्पिक)</label><input id="musicFile" type="file" accept="audio/*" style="width:100%;color:var(--muted);font-size:13px">
 <div class="btns"><button class="primary" id="makeVideo" disabled>वीडियो बनाएँ (WebM)</button></div>
 <p id="videoStatus" class="tiny" role="status">पहले वीडियो प्लान बनाएँ। फिर यहाँ से वीडियो तैयार करें।</p>
-<p class="tiny">नोट: यह ब्राउज़र में बनने वाला सरल 2D कार्टून-स्टाइल वीडियो है। आपकी चुनी हुई तस्वीरें सीन के बैकग्राउंड में दिखेंगी; यह AI-generated 3D फुटेज नहीं है। चुनी गई पूरी अवधि रिकॉर्ड होगी; इसलिए 10 मिनट का वीडियो बनने में लगभग 10 मिनट लगेंगे। फाइल WebM होगी, MP4 नहीं और अभी landscape 16:9 में बनेगी। वॉइसओवर टेक्स्ट कैप्शन के रूप में दिखेगा; रिकॉर्डेड आवाज़, AI-generated दृश्य और 3D animation शामिल नहीं हैं। मोबाइल पर रिकॉर्डिंग के दौरान यह टैब खुला रखें।</p>
+<p class="tiny">नोट: यह ब्राउज़र में बनने वाला सरल 2D कार्टून-स्टाइल वीडियो है। आपकी चुनी हुई तस्वीरें सीन के बैकग्राउंड में दिखेंगी; यह AI-generated 3D फुटेज नहीं है। चुनी गई पूरी अवधि रिकॉर्ड होगी; इसलिए 10 मिनट का वीडियो बनने में लगभग 10 मिनट लगेंगे। फाइल WebM होगी, MP4 नहीं और अभी landscape 16:9 में बनेगी। आप अपनी रिकॉर्ड की हुई आवाज़ ऑडियो फाइल के रूप में जोड़ सकते हैं; AI-generated आवाज़ और 3D animation शामिल नहीं हैं। मोबाइल पर रिकॉर्डिंग के दौरान यह टैब खुला रखें।</p>
 </div>
 </section>
 </div>
@@ -242,7 +244,7 @@ async function exportStoryboardVideo(){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="इस ब्राउज़र में वीडियो रिकॉर्डिंग सपोर्ट नहीं है। Chrome का नया संस्करण इस्तेमाल करें।";return}
  const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;
  const ctx=canvas.getContext("2d");const stream=canvas.captureStream(24);
- const musicFile=$("musicFile").files[0];let audioContext=null,audioElement=null,sceneImageObjects=[];
+ const musicFile=$("musicFile").files[0],voiceFile=$("voiceFile").files[0];let audioContext=null,audioElement=null,voiceElement=null,sceneImageObjects=[];
  try{
   const imageFiles=Array.from($("sceneImages").files).slice(0,videoScenes.length);
   sceneImageObjects=await Promise.all(imageFiles.map(file=>new Promise(resolve=>{
@@ -251,11 +253,20 @@ async function exportStoryboardVideo(){
    img.onerror=()=>{URL.revokeObjectURL(url);resolve(null)};
    img.src=url;
   })));
-  if(musicFile){
+  if(musicFile||voiceFile){
    audioContext=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
-   audioElement=new Audio();audioElement.src=URL.createObjectURL(musicFile);audioElement.loop=true;
-   const source=audioContext.createMediaElementSource(audioElement),gain=audioContext.createGain(),dest=audioContext.createMediaStreamDestination();
-   gain.gain.value=.22;source.connect(gain);gain.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+   const dest=audioContext.createMediaStreamDestination();
+   if(musicFile){
+    audioElement=new Audio();audioElement.src=URL.createObjectURL(musicFile);audioElement.loop=true;
+    const source=audioContext.createMediaElementSource(audioElement),gain=audioContext.createGain();
+    gain.gain.value=.18;source.connect(gain);gain.connect(dest);
+   }
+   if(voiceFile){
+    voiceElement=new Audio();voiceElement.src=URL.createObjectURL(voiceFile);voiceElement.preload="auto";
+    const voiceSource=audioContext.createMediaElementSource(voiceElement),voiceGain=audioContext.createGain();
+    voiceGain.gain.value=1;voiceSource.connect(voiceGain);voiceGain.connect(dest);
+   }
+   dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   }
   const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));
   if(!mime){status.textContent="इस ब्राउज़र में WebM रिकॉर्डिंग उपलब्ध नहीं है।";return}
@@ -268,6 +279,7 @@ async function exportStoryboardVideo(){
   const total=chosenMinutes*60*1000,per=total/videoScenes.length;
   button.disabled=true;status.textContent="वीडियो रिकॉर्ड हो रहा है… इस टैब को खुला रखें।";
   if(audioElement)await audioElement.play().catch(()=>{});
+  if(voiceElement)await voiceElement.play().catch(()=>{});
   recorder.start(200);const start=performance.now();
   await new Promise(resolve=>{function paint(now){
    const elapsed=now-start,index=Math.min(videoScenes.length-1,Math.floor(elapsed/per)),s=videoScenes[index];
@@ -301,7 +313,7 @@ async function exportStoryboardVideo(){
   a.href=url;a.download="VideoSpark-AI-Storyboard-Video.webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   status.textContent="वीडियो तैयार है। WebM फाइल डाउनलोड हो गई।";
  }catch(e){status.textContent="वीडियो नहीं बन पाया: "+(e.message||"अज्ञात समस्या")}
- finally{button.disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioElement){audioElement.pause();URL.revokeObjectURL(audioElement.src)}if(audioContext)await audioContext.close().catch(()=>{});sceneImageObjects.forEach(item=>{if(item?.url)URL.revokeObjectURL(item.url)})}
+ finally{button.disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioElement){audioElement.pause();URL.revokeObjectURL(audioElement.src)}if(voiceElement){voiceElement.pause();URL.revokeObjectURL(voiceElement.src)}if(audioContext)await audioContext.close().catch(()=>{});sceneImageObjects.forEach(item=>{if(item?.url)URL.revokeObjectURL(item.url)})}
 }
 $("makeVideo").addEventListener("click",exportStoryboardVideo);
 $("generate").addEventListener("click",makePlan);
