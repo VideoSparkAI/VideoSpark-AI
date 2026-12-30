@@ -363,7 +363,7 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
   <h2 style="margin:0 0 8px;font-size:21px">🧪 Razorpay Test Payment</h2>
   <p style="color:var(--muted);line-height:1.65;margin:0 0 12px">यह केवल जाँच के लिए ₹1 का TEST MODE भुगतान है। इससे कोई असली पैसा नहीं कटेगा और कोई वीडियो/प्लान अनलॉक नहीं होगा।</p>
   <button class="secondary" id="razorpayTestButton" type="button">₹1 Test Payment जाँचें</button>
-  <p id="razorpayTestStatus" class="tiny" role="status">Test API Keys सही होने पर ही यह बटन काम करेगा।</p>
+  <p id="razorpayTestStatus" class="tiny" role="status" aria-live="polite" style="min-height:42px;padding:10px;border-radius:8px;background:#0c1429">Test API Keys सही होने पर ही यह बटन काम करेगा।</p>
 </section>
 
 <section class="card" id="help-support" style="margin-top:18px">
@@ -419,11 +419,15 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
     description:"₹1 Test Mode Payment — कोई असली शुल्क नहीं",
     order_id:order.orderId,
     handler:async(response)=>{
-     status.textContent="Payment signature जाँची जा रही है…";
-     const verifyRes=await fetch("/api/razorpay-verify-test-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(response)});
-     const verified=await verifyRes.json();
-     if(!verifyRes.ok||!verified.verified)throw new Error(verified.error||"Payment verification असफल।");
-     status.textContent="Test Payment सफलतापूर्वक verify हुआ। कोई वीडियो/क्रेडिट अनलॉक नहीं किया गया।";
+     status.textContent="Razorpay ने भुगतान पूरा बताया है। अब सर्वर पर signature verify हो रहा है…";
+     try{
+      const verifyRes=await fetch("/api/razorpay-verify-test-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(response)});
+      const verified=await verifyRes.json().catch(()=>({}));
+      if(!verifyRes.ok||!verified.verified)throw new Error(verified.error||"सर्वर भुगतान verify नहीं कर पाया।");
+      status.textContent="✅ Test Payment सफलतापूर्वक verify हुआ। कोई वीडियो/क्रेडिट अनलॉक नहीं किया गया।";
+     }catch(verifyError){
+      status.textContent="⚠️ Razorpay भुगतान पूरा हुआ, लेकिन वेबसाइट verification पूरी नहीं कर पाई: "+(verifyError.message||"कृपया सहायता से संपर्क करें।")+" कृपया दोबारा भुगतान न करें।";
+     }
     },
     modal:{ondismiss:()=>{status.textContent="Test Checkout बंद किया गया। कोई भुगतान पुष्टि नहीं हुई।";}},
     theme:{color:"#8765f5"}
