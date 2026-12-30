@@ -373,13 +373,6 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
 </script>
 
 
-<section class="card" id="videospark-test-payment" style="margin-top:18px;border-color:#d6a84f">
-  <h2 style="margin:0 0 8px;font-size:21px">🧪 Razorpay Test Payment</h2>
-  <p style="color:var(--muted);line-height:1.65;margin:0 0 12px">यह केवल जाँच के लिए ₹1 का TEST MODE भुगतान है। इससे कोई असली पैसा नहीं कटेगा और कोई वीडियो/प्लान अनलॉक नहीं होगा।</p>
-  <button class="secondary" id="razorpayTestButton" type="button">₹1 Test Payment जाँचें</button>
-  <p id="razorpayTestStatus" class="tiny" role="status" aria-live="polite" style="min-height:42px;padding:10px;border-radius:8px;background:#0c1429">Test API Keys सही होने पर ही यह बटन काम करेगा।</p>
-</section>
-
 <section class="card" id="help-support" style="margin-top:18px">
   <h2 style="margin:0 0 8px;font-size:21px">🛟 Help &amp; Support — मदद और सहायता</h2>
   <p style="color:var(--muted);line-height:1.65;margin:0 0 12px">VideoSpark AI इस्तेमाल करने में परेशानी हो तो नीचे दिए गए आसान समाधान देखें।</p>
@@ -412,47 +405,7 @@ $("download").addEventListener("click",()=>{if(!planText)return;const blob=new B
   <p><a href="#help-support" style="color:#9bceff;margin:0 10px">Help &amp; Support</a><a href="/privacy.html" style="color:#9bceff;margin:0 10px">Privacy Policy</a><a href="/terms.html" style="color:#9bceff;margin:0 10px">Terms &amp; Conditions</a></p>
 </footer>
 
-<script>
-(() => {
- const button=document.getElementById("razorpayTestButton");
- const status=document.getElementById("razorpayTestStatus");
- if(!button||!status)return;
- const loadCheckout=()=>new Promise((resolve,reject)=>{
-  if(window.Razorpay){resolve();return;}
-  const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";
-  s.onload=resolve;s.onerror=()=>reject(new Error("Razorpay Checkout लोड नहीं हुआ।"));document.head.appendChild(s);
- });
- button.addEventListener("click",async()=>{
-  button.disabled=true;status.textContent="Test Order बनाया जा रहा है…";
-  try{
-   const orderRes=await fetch("/api/razorpay-create-test-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
-   const order=await orderRes.json();if(!orderRes.ok)throw new Error(order.error||"Test Order नहीं बन पाया।");
-   await loadCheckout();
-   const checkout=new Razorpay({
-    key:order.keyId,amount:order.amount,currency:order.currency,name:"VideoSpark AI",
-    description:"₹1 Test Mode Payment — कोई असली शुल्क नहीं",
-    order_id:order.orderId,
-    handler:async(response)=>{
-     status.textContent="Razorpay ने भुगतान पूरा बताया है। अब सर्वर पर signature verify हो रहा है…";
-     try{
-      const verifyRes=await fetch("/api/razorpay-verify-test-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(response)});
-      const verified=await verifyRes.json().catch(()=>({}));
-      if(!verifyRes.ok||!verified.verified)throw new Error(verified.error||"सर्वर भुगतान verify नहीं कर पाया।");
-      status.textContent="✅ Test Payment सफलतापूर्वक verify हुआ। कोई वीडियो/क्रेडिट अनलॉक नहीं किया गया।";
-     }catch(verifyError){
-      status.textContent="⚠️ Razorpay भुगतान पूरा हुआ, लेकिन वेबसाइट verification पूरी नहीं कर पाई: "+(verifyError.message||"कृपया सहायता से संपर्क करें।")+" कृपया दोबारा भुगतान न करें।";
-     }
-    },
-    modal:{ondismiss:()=>{status.textContent="Test Checkout बंद किया गया। कोई भुगतान पुष्टि नहीं हुई।";}},
-    theme:{color:"#8765f5"}
-   });
-   checkout.on("payment.failed",e=>{status.textContent="Test Payment असफल: "+(e.error?.description||"कृपया फिर कोशिश करें।");});
-   checkout.open();
-  }catch(e){status.textContent="Test Payment शुरू नहीं हुआ: "+(e.message||"अज्ञात समस्या");}
-  finally{button.disabled=false;}
- });
-})();
-</script>
+
 
 </body>
 </html>
