@@ -45,7 +45,7 @@ module.exports = async function handler(req, res) {
         affiliate_id: rows[0].id,
         referral_code: code,
         anonymous_visitor_id: safeVisitorId,
-        landing_path: "/"
+        landing_path: landingPath
       })
     });
 
