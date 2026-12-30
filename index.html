@@ -132,6 +132,11 @@ label{display:block;margin:14px 0 7px;font-weight:650;font-size:14px;color:#e0e6
 <p class="tiny">पहली तस्वीर सीन 1, दूसरी तस्वीर सीन 2 के लिए होगी। जितनी तस्वीरें चुनेंगे, उतने शुरुआती सीन में वे दिखाई देंगी। तस्वीरें आपके डिवाइस पर ही प्रोसेस होंगी।</p>
 <div style="margin-top:16px;padding:14px;border:1px solid #5de1e6;border-radius:12px;background:#101b32">
 <h3 style="margin:0 0 8px">🗣️ AI हिंदी Voice Lab (मुफ्त)</h3>
+<label for="aiVoiceScript">आपके स्टोरीबोर्ड का तैयार वॉइसओवर टेक्स्ट</label>
+<textarea id="aiVoiceScript" rows="7" placeholder="पहले वीडियो प्लान बनाएँ; यहाँ सभी सीन का वॉइसओवर टेक्स्ट अपने-आप आएगा।" style="min-height:150px"></textarea>
+<div class="btns"><button class="secondary" id="copyAiVoiceScript" type="button">वॉइसओवर टेक्स्ट कॉपी करें</button></div>
+<p id="aiVoiceScriptStatus" class="tiny" role="status">प्लान बनने पर सभी सीन का narration यहाँ तैयार होगा। इसे Voice Lab में paste करें।</p>
+
 <p style="color:var(--muted);font-size:13px;line-height:1.6">यह Mithi Tiny का ब्राउज़र डेमो है। इसमें हिंदी महिला (Charvi) और पुरुष (Satvik) आवाज़ उपलब्ध हैं। टेक्स्ट डालकर आवाज़ बनाएँ और ऑडियो डाउनलोड करें। फिर नीचे अपनी रिकॉर्ड की हुई आवाज़ वाले विकल्प में डाउनलोड की गई ऑडियो फाइल चुनें, ताकि उसे वीडियो में जोड़ा जा सके। पहली बार मॉडल लोड होने में समय लग सकता है।</p>
 <iframe title="Mithi Tiny Hindi AI Voice Generator" src="https://huggingface.co/spaces/Oomni/mithi-tiny-demo?embed=true" loading="lazy" allow="autoplay; clipboard-write" style="display:block;width:100%;height:620px;border:1px solid #354466;border-radius:10px;background:#0c1429"></iframe>
 <p class="tiny">नोट: Voice Lab बाहरी ओपन-सोर्स डेमो को इसी पेज में दिखाता है। यह अभी स्टोरीबोर्ड से अपने-आप आवाज़ नहीं बनाता; डाउनलोड की गई ऑडियो फाइल को नीचे चुनना होगा।</p>
@@ -228,6 +233,11 @@ function makePlan(){
  scenes.forEach(scene=>lines.push(scene.heading,"दृश्य: "+scene.description,"विजुअल प्रॉम्प्ट: "+scene.visual,scene.voice,"ऑडियो: "+scene.audio,""));
  lines.push("मुख्य किरदार का रूप (Character Design)",characterDesign,"","किरदार की एकरूपता (Character Consistency)","- ऊपर दिए गए इसी character design को सभी सीन में reference image/character reference के रूप में इस्तेमाल करें।","- चेहरे, उम्र, हेयरस्टाइल, कपड़े, शरीर का अनुपात और रंग बिल्कुल समान रखें।","- हर सीन में वही animation style, color palette और visual design बनाए रखें।","","एडिटिंग चेकलिस्ट","- सभी सीन का रंग और किरदार एक जैसे रखें।","- वॉइसओवर को विजुअल के साथ सिंक करें।","- लाइसेंस प्राप्त या स्वयं बनाया संगीत इस्तेमाल करें।","- Export format: "+format);
  videoScenes=scenes;
+ const voiceScript=scenes.map(scene=>scene.voice.replace(/^वॉइसओवर\s*\([^)]*\):\s*/,"")).join("\n\n");
+ const voiceScriptField=$("aiVoiceScript");
+ if(voiceScriptField)voiceScriptField.value=voiceScript;
+ const voiceScriptStatus=$("aiVoiceScriptStatus");
+ if(voiceScriptStatus)voiceScriptStatus.textContent="वॉइसओवर टेक्स्ट तैयार है। इसे कॉपी करके ऊपर Voice Lab में paste करें।";
  planText=lines.join("\n");
  const result=$("result");result.replaceChildren();result.className="";
  const summary=document.createElement("div");
@@ -321,6 +331,12 @@ async function exportStoryboardVideo(){
  }catch(e){status.textContent="वीडियो नहीं बन पाया: "+(e.message||"अज्ञात समस्या")}
  finally{button.disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioElement){audioElement.pause();URL.revokeObjectURL(audioElement.src)}if(voiceElement){voiceElement.pause();URL.revokeObjectURL(voiceElement.src)}if(audioContext)await audioContext.close().catch(()=>{});sceneImageObjects.forEach(item=>{if(item?.url)URL.revokeObjectURL(item.url)})}
 }
+$("copyAiVoiceScript")?.addEventListener("click",async()=>{
+ const field=$("aiVoiceScript");
+ if(!field||!field.value.trim()){ $("aiVoiceScriptStatus").textContent="पहले वीडियो प्लान बनाएँ।";return; }
+ try{await navigator.clipboard.writeText(field.value);$("aiVoiceScriptStatus").textContent="वॉइसओवर टेक्स्ट कॉपी हो गया। अब Voice Lab में paste करें।";}
+ catch(e){field.focus();field.select();$("aiVoiceScriptStatus").textContent="टेक्स्ट select कर दिया है; Copy चुनें।";}
+});
 $("makeVideo").addEventListener("click",exportStoryboardVideo);
 $("generate").addEventListener("click",makePlan);
 $("sample").addEventListener("click",()=>{$("prompt").value="एक छोटे गाँव की लड़की विज्ञान की मदद से अपने गाँव में पानी की समस्या हल करती है।";$("duration").value="3";$("style").value="3D Cartoon Animation";});
