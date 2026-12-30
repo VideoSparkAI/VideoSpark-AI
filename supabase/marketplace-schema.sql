@@ -30,3 +30,12 @@ create index if not exists marketplace_submissions_status_created_idx
 
 alter table public.marketplace_submissions enable row level security;
 -- No anon/authenticated policies: all writes and reads stay server-side.
+
+ 
+-- Private seller verification photos. Only service_role accesses this bucket.
+alter table public.marketplace_submissions
+  add column if not exists verification_document_path text;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('marketplace-verification', 'marketplace-verification', false, 3145728, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = false, file_size_limit = 3145728, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
