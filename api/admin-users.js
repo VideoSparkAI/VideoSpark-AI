@@ -4,9 +4,9 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ error: "Method not allowed" }); }
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return res.status(503).json({ error: "User directory is not configured." });
-  const token = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return res.status(401).json({ error: "Admin login required." });
-  const base = url.replace(/\\/$/, "");
+  const base = url.replace(/\/$/, "");
   try {
     const auth = await fetch(base + "/auth/v1/user", { headers: { apikey: key, Authorization: "Bearer " + token } });
     if (!auth.ok) return res.status(401).json({ error: "Admin session invalid or expired." });
