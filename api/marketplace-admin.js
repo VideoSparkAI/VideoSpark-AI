@@ -21,7 +21,16 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET") {
       const r = await fetch(base + "?select=id,seller_name,seller_email,product_title,category,description,product_url,price_paise,requested_affiliate_commission_bps,platform_fee_bps,seller_share_bps,status,created_at&order=created_at.desc&limit=100", { headers });
       if (!r.ok) throw new Error("Database read failed: " + r.status);
-      return res.status(200).json({ submissions: await r.json() });
+      const submissions = await r.json();
+      const enriched = await Promise.all(submissions.map(async item => {
+        if (!item.verification_document_path) return item;
+        const signed = await fetch(url.replace(/\/$/, "") + "/storage/v1/object/sign/marketplace-verification/" + item.verification_document_path, { method: "POST", headers, body: JSON.stringify({ expiresIn: 600 }) });
+        if (!signed.ok) { console.error("Could not create private document link:", signed.status); return item; }
+        const signedData = await signed.json();
+        const signedPath = signedData.signedURL || signedData.signedUrl;
+        return signedPath ? { ...item, verification_document_url: signedPath.startsWith("http") ? signedPath : url.replace(/\/$/, "") + (signedPath.startsWith("/") ? "" : "/") + signedPath } : item;
+      }));
+      return res.status(200).json({ submissions: enriched });
     }
     const body = req.body || {};
     const id = typeof body.id === "string" ? body.id : "";
